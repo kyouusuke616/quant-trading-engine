@@ -1,17 +1,14 @@
-"""Servidor local do painel (stdlib). Uso: python -m qtre.panel.server"""
+"""API local do painel (stdlib), usada por `next dev`. Uso: python -m qtre.panel.server"""
 
 from __future__ import annotations
 
 import argparse
 import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 from qtre.panel import api
 
-STATIC = Path(__file__).resolve().parents[3] / "public"
-TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css"}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -31,11 +28,7 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 status, out = api.safe(api.ticker, parse_qs(url.query).get("symbol", [""])[0])
             return self._send(status, json.dumps(out).encode(), "application/json")
-        name = "index.html" if url.path == "/" else url.path.lstrip("/")
-        path = (STATIC / name).resolve()
-        if path.parent != STATIC.resolve() or not path.is_file():
-            return self._send(404, b"not found", "text/plain")
-        self._send(200, path.read_bytes(), TYPES.get(path.suffix, "application/octet-stream"))
+        self._send(404, b"not found", "text/plain")
 
     def do_POST(self) -> None:  # noqa: N802
         if urlparse(self.path).path != "/api/simulate":
