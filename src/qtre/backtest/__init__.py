@@ -11,6 +11,7 @@ import platform
 from qtre.calendar import formation_sessions
 from qtre.data.snapshot import Snapshot
 from qtre.signals import momentum_12_2
+from qtre.signals.strategy import DEFAULT_STRATEGY_ID, Strategy, strategy_manifest
 from qtre.universe import listed_members
 
 
@@ -183,21 +184,40 @@ def _code_hash() -> str:
     return sha256(json.dumps(content, separators=(",", ":")).encode()).hexdigest()
 
 
+def _resolve_strategy(strategy: Strategy | None, control_id: str | None) -> Strategy | None:
+    if strategy is not None and control_id is not None:
+        raise ValueError("a control cannot be combined with a strategy")
+    if strategy is not None and not isinstance(strategy, Strategy):
+        raise TypeError("strategy must implement generate_signal")
+    return strategy
+
+
+def _tag_strategy(manifest: dict, strategy: Strategy | None, control_id: str | None) -> None:
+    """Record non-default strategies; the default keeps legacy manifests/run_ids unchanged."""
+    if strategy is not None and strategy.strategy_id != DEFAULT_STRATEGY_ID:
+        manifest["strategy"] = strategy_manifest(strategy)
+        manifest["model_id"] = f"{manifest['model_id'].split('+')[0]}+{strategy.strategy_id}"
+
+
 def run_f1(snapshot: Snapshot, *, decision_at: datetime, config: F1Config = F1Config(),
-           formation_session: str | None = None, control_id: str | None = None):
+           formation_session: str | None = None, control_id: str | None = None,
+           strategy: Strategy | None = None):
     """A single formation. Sales and repeated rebalancing are outside this API."""
     with localcontext(Context(prec=28)):
         snapshot.check_as_of(decision_at)
         config.validate()
         if control_id not in (None, "cash", "equal_weight"):
             raise ValueError("unknown synthetic control")
-        return _run(snapshot, decision_at.astimezone(timezone.utc), config, formation_session, control_id)
+        strategy = _resolve_strategy(strategy, control_id)
+        return _run(snapshot, decision_at.astimezone(timezone.utc), config, formation_session,
+                    control_id, strategy)
 
 
-def _run(snapshot, decision_at, config, formation_session, control_id):
+def _run(snapshot, decision_at, config, formation_session, control_id, strategy):
     formation = formation_sessions(snapshot, decision_at, formation_session)[-1]["session"]
     signals = (() if control_id == "cash" else
-               momentum_12_2(snapshot, decision_at=decision_at, formation_session=formation))
+               (momentum_12_2 if strategy is None else strategy.generate_signal)(
+                   snapshot, decision_at=decision_at, formation_session=formation))
     sessions = [r for r in snapshot.payload["calendar"]["sessions"] if instant(r["open_at"]) > decision_at][:config.expiry_sessions]
     if len(sessions) != config.expiry_sessions:
         raise ValueError("snapshot lacks the full order expiry window")
@@ -274,6 +294,7 @@ def _run(snapshot, decision_at, config, formation_session, control_id):
     if control_id is not None:
         manifest["control_id"] = control_id
         manifest["model_id"] = f"synthetic-f2-{control_id}-v1"
+    _tag_strategy(manifest, strategy, control_id)
     if any(row["kind"] == "delisting_ex" for row in book.ledger):
         manifest["event_schema_version"] = 2
     manifest["run_id"] = sha256(json.dumps(manifest, sort_keys=True, separators=(",", ":")).encode()).hexdigest()

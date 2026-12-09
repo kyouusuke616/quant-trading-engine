@@ -1,6 +1,6 @@
 """Typed strategy interface and classic strategies sharing the Signal contract."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, fields
 from datetime import datetime
 from decimal import Context, Decimal, localcontext
 from statistics import fmean, pstdev
@@ -73,3 +73,12 @@ class MeanReversionZScore:
                 results.append(Signal(instrument, decision_at, formation, latest, score,
                                       score is not None, reason, keys))
             return tuple(sorted(results, key=lambda s: s.instrument_id))
+
+
+DEFAULT_STRATEGY_ID = Momentum12_2.strategy_id
+
+
+def strategy_manifest(strategy: Strategy) -> dict:
+    """Identity and parameters recorded in run manifests (JSON-serialisable)."""
+    params = {f.name: getattr(strategy, f.name) for f in fields(strategy) if f.name != "strategy_id"}
+    return {"strategy_id": strategy.strategy_id, "params": params}

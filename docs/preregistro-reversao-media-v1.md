@@ -24,7 +24,12 @@ janela distorce o score; filtrar antes de uso em dados reais).
 ## Escopo e limites
 
 Implementa só o sinal e a interface `Strategy` (`src/qtre/signals/strategy.py`).
-Não altera o motor nem o momentum. Seleção, pesos, custos e execução
-(próxima abertura) reutilizam o motor F1 em etapa posterior; não há filtro de
-preço/liquidez aqui. Seeds: nenhuma (determinístico). Rodar em dados reais e
+Atualização 09/12/2026 (escopo aprovado): `run_f1`, `run_f1_monthly` e
+`run_f1_two_formations` aceitam `strategy=`. Sem ele (ou com `Momentum12_2`) o
+manifesto e o `run_id` são idênticos aos anteriores; outra estratégia é gravada
+em `manifest.strategy` (id e parâmetros) e em `model_id`. Seleção (até 10, mínimo 5,
+ordenado por score desc.), pesos, custos e execução na próxima abertura são os
+mesmos do momentum, sem alteração. Controles não aceitam `strategy`. Não há
+filtro de preço/liquidez no sinal. Na fixture sintética, a reversão produz 0
+ordens (3 elegíveis, abaixo do mínimo de 5), então nenhum retorno é interpretável. Seeds: nenhuma (determinístico). Rodar em dados reais e
 cortes treino/validação/teste dependem da F3.
