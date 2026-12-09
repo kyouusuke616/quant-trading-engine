@@ -1,4 +1,11 @@
-from _common import Base, api, json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from qtre.panel import api  # noqa: E402
+from qtre.panel.http import Base  # noqa: E402
+
+import json  # noqa: E402
 
 
 class handler(Base):
