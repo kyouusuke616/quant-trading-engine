@@ -4,10 +4,16 @@ from decimal import Decimal
 from pathlib import Path
 
 from qtre.reporting import _load_json, replay_f1
+from qtre.validation.metrics import describe_nav
 
 
-def summarize_f1_run(directory: str | Path) -> dict:
-    """Report observable mechanics; omit returns if any NAV mark is incomplete."""
+def summarize_f1_run(directory: str | Path, periods_per_year: int = 252,
+                     risk_free_annual: float | None = None) -> dict:
+    """Report observable mechanics; omit returns if any NAV mark is incomplete.
+
+    `metrics` uses daily sessions (default 252/year); Sharpe needs an explicit
+    annual risk-free rate and is omitted (with reason) when it is None.
+    """
     root = Path(directory)
     replay_f1(root)
     envelope = _load_json((root / "manifest.json").read_bytes(), "manifest.json")
@@ -34,6 +40,7 @@ def summarize_f1_run(directory: str | Path) -> dict:
         "final_cash_brl": Decimal(str(nav[-1]["cash_brl"])) if nav else None,
         "costs_brl": costs,
         "cumulative_return": (last / first - 1) if first and last is not None and not incomplete else None,
+        "metrics": describe_nav(nav, periods_per_year, risk_free_annual),
         "return_status": "UNAVAILABLE_INCOMPLETE_NAV" if incomplete else
                          "AVAILABLE_SYNTHETIC" if first and last is not None else "UNAVAILABLE_NO_NAV",
     }

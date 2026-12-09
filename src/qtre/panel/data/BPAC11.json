@@ -1,0 +1,30 @@
+{
+  "source": "Transcrição manual de capturas de tela fornecidas pelo usuário",
+  "captured_at": null,
+  "note": "Data de captura e de divulgação não informadas; sem available_at. Valor de mercado informado (218,4 bi) não bate com preço x nº de papéis; conferir na fonte.",
+  "groups": [
+    {"title": "Valuation", "items": [
+      ["D.Y", "2,57%"], ["P/L", "11,30"], ["PEG Ratio", "0,33"], ["P/VP", "2,52"],
+      ["EV/EBITDA", "9,05"], ["EV/EBIT", "10,22"], ["P/EBITDA", "8,91"], ["P/EBIT", "10,06"],
+      ["VPA", "21,89"], ["P/Ativo", "0,23"], ["LPA", "4,89"], ["P/SR", "3,33"],
+      ["P/Cap. Giro", "-0,29"], ["P/Ativo Circ. Líq.", "-0,23"]]},
+    {"title": "Endividamento", "items": [
+      ["Dív. Líquida/PL", "-"], ["Dív. Líquida/EBITDA", "-"], ["Dív. Líquida/EBIT", "-"],
+      ["PL/Ativos", "0,09"], ["Passivos/Ativos", "0,90"], ["Liq. Corrente", "0,01"]]},
+    {"title": "Eficiência", "items": [
+      ["M. Bruta", "19,14%"], ["M. EBITDA", "37,43%"], ["M. EBIT", "33,14%"], ["M. Líquida", "29,51%"]]},
+    {"title": "Rentabilidade", "items": [
+      ["ROE", "22,35%"], ["ROA", "2,01%"], ["ROIC", "-%"], ["Giro Ativos", "0,07"]]},
+    {"title": "Crescimento", "items": [
+      ["CAGR Receitas 5 anos", "16,36%"], ["CAGR Lucros 5 anos", "42,14%"]]},
+    {"title": "Empresa", "items": [
+      ["Razão social", "BCO BTG PACTUAL S.A."], ["CNPJ", "30.306.294/0001-45"],
+      ["Patrimônio líquido", "R$ 85.158.757.000"], ["Ativos", "R$ 948.087.256.000"],
+      ["Ativo circulante", "R$ 5.568.923.000"], ["Disponibilidade", "R$ 207.141.427.000"],
+      ["Dívida bruta", "-"], ["Dívida líquida", "-"],
+      ["Valor de mercado", "R$ 218.385.787.660"], ["Valor de firma", "R$ 218.385.787.660"],
+      ["Nº total de papéis", "11.670.063.466"], ["Free float", "31,12%"],
+      ["Segmento de listagem", "Nível 2"],
+      ["Setor / Subsetor / Segmento", "Financeiro e Outros / Intermediários Financeiros / Bancos"]]}
+  ]
+}

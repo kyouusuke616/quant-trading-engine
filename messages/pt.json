@@ -1,0 +1,63 @@
+{
+ "tabs": {
+  "asset": "Ativo",
+  "sim": "Simulação do motor"
+ },
+ "lang": "EN",
+ "banner": "Dados e motor sintéticos: demonstram a mecânica, não desempenho na B3. Sem conclusão estatística (poucas decisões).",
+ "asset": {
+  "placeholder": "Pesquisar ticker da B3 (ex.: BPAC11, PETR4)",
+  "search": "Buscar",
+  "searching": "Buscando",
+  "lastClose": "Último fechamento",
+  "returns": "Retornos",
+  "signals": "Sinais técnicos",
+  "how": "Como é calculado",
+  "heur": "Heurística própria (médias móveis e RSI), não replica o TradingView.",
+  "stats": "Estatísticas",
+  "vol": "Volume",
+  "vol30": "Volume médio (30D)",
+  "hi52": "Máx. 52 sem.",
+  "lo52": "Mín. 52 sem.",
+  "fund": "Indicadores fundamentalistas",
+  "noFund": "Fundamentos desativados ou não cadastrados para este ticker.",
+  "bull": "alta",
+  "bear": "baixa",
+  "inPeriod": "no período",
+  "source": "Fonte"
+ },
+ "chart": {
+  "hover": "Passe o mouse sobre o gráfico",
+  "incomplete": "NAV_INCOMPLETO"
+ },
+ "sim": {
+  "title": "Motor F1/F2 sobre fixture sintética",
+  "fixture": "Fixture",
+  "control": "Estratégia / controle",
+  "strategy": "Momentum 12–2",
+  "cash": "Controle: caixa",
+  "equal_weight": "Controle: pesos iguais",
+  "n_decisions": "Nº de decisões mensais",
+  "half_spread_bps": "Meio spread (bps)",
+  "slippage_bps": "Slippage (bps)",
+  "fees_bps": "Taxas (bps)",
+  "max_name_weight": "Peso máx. por ativo",
+  "initial_cash": "Caixa inicial (R$)",
+  "run": "Simular",
+  "running": "Simulando…",
+  "nav": "NAV (R$)",
+  "integrity": "Integridade",
+  "replayOk": "Replay independente confere com o motor",
+  "replayBad": "Replay NÃO confere",
+  "incomplete": "sessões com NAV_INCOMPLETO (lacuna no gráfico, nunca retorno zero)",
+  "snapHash": "Hash do snapshot",
+  "runId": "Run ID",
+  "codeHash": "Hash do código",
+  "seeds": "Seeds",
+  "deterministic": "nenhuma (determinístico)",
+  "signalsT": "Sinais",
+  "ordersT": "Ordens (execução na próxima abertura)",
+  "fillsT": "Execuções",
+  "ledgerT": "Lançamentos"
+ }
+}
