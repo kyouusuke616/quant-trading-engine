@@ -62,9 +62,9 @@ nenhum item demonstra desempenho B3.
 - [x] Causalidade por contrato: `available_at <= decision_at`, ordem antes do fill (`test_f0_snapshot.py`, `test_f1_signal.py`)
 - [x] Fixture com vazamento é rejeitada pela auditoria (`docs/auditoria-f2-v1.md`, `test_f2_audit.py`)
 - [-] `run_backtest(precos, sinal, custos)` vetorizado de um ativo — substituído pelo motor mensal em Decimal
-- [ ] Teste explícito de prefixo: sinal com dados até `k` idêntico ao calculado na série completa nas primeiras `k` datas (confirmar se existe; senão criar)
-- [ ] Teste explícito de que a posição em `t` depende só de informação até `t-1`
-- [ ] Teste "bola de cristal": sinal com dado futuro não rende lucro perfeito
+- [x] Teste explícito de prefixo: sinal com apenas as linhas disponíveis em `k` idêntico ao da série completa, nas três decisões (`tests/test_f2_lookahead.py`)
+- [x] Ordens em `t` não mudam ao corromper todo dado com `available_at` posterior (barras, opens, ações) (`tests/test_f2_lookahead.py`)
+- [x] Teste "bola de cristal": ativo que triplica no futuro não altera as ordens; NAV do motor < 1/10 do retorno do oráculo (`tests/test_f2_lookahead.py`)
 
 **Pronto quando:** testes de look-ahead (prefixo e bola de cristal) passam.
 
