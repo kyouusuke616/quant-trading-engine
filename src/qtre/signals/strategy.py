@@ -1,0 +1,75 @@
+"""Typed strategy interface and classic strategies sharing the Signal contract."""
+
+from dataclasses import dataclass
+from datetime import datetime
+from decimal import Context, Decimal, localcontext
+from statistics import fmean, pstdev
+from typing import Protocol, runtime_checkable
+
+from qtre.calendar import formation_sessions
+from qtre.data.snapshot import Snapshot
+from qtre.signals import Signal, momentum_12_2
+from qtre.universe import listed_members
+
+
+@runtime_checkable
+class Strategy(Protocol):
+    strategy_id: str
+
+    def generate_signal(self, snapshot: Snapshot, *, decision_at: datetime,
+                        formation_session: str | None = None) -> tuple[Signal, ...]:
+        """Return one Signal per listed instrument using only data available at decision_at."""
+
+
+@dataclass(frozen=True)
+class Momentum12_2:
+    strategy_id: str = "momentum_12_2"
+
+    def generate_signal(self, snapshot: Snapshot, *, decision_at: datetime,
+                        formation_session: str | None = None) -> tuple[Signal, ...]:
+        return momentum_12_2(snapshot, decision_at=decision_at, formation_session=formation_session)
+
+
+@dataclass(frozen=True)
+class MeanReversionZScore:
+    """Score = -(close - SMA) / population std over the last `window` daily closes.
+
+    Higher score means more oversold. No liquidity/price filters are applied
+    here (hypothesis in docs/preregistro-reversao-media-v1.md); a flat window
+    (zero std) is ineligible rather than scored.
+    """
+    window: int = 20
+    strategy_id: str = "mean_reversion_zscore"
+
+    def __post_init__(self) -> None:
+        if self.window < 5:
+            raise ValueError("window must be at least 5 sessions")
+
+    def generate_signal(self, snapshot: Snapshot, *, decision_at: datetime,
+                        formation_session: str | None = None) -> tuple[Signal, ...]:
+        with localcontext(Context(prec=28)):
+            past = formation_sessions(snapshot, decision_at, formation_session)
+            formation = past[-1]["session"]
+            days = [r["session"] for r in past[-self.window:]]
+            bars = {(r["instrument_id"], r["session"]): r
+                    for r in snapshot.available("bars", decision_at)}
+            results = []
+            for instrument in listed_members(snapshot, formation, as_of=decision_at):
+                rows = [bars.get((instrument, d)) for d in days]
+                used = [r for r in rows if r is not None]
+                latest = max((datetime.fromisoformat(r["available_at"].replace("Z", "+00:00"))
+                              for r in used), default=None)
+                keys = tuple(sorted(f"bar:{instrument}:{r['session']}" for r in used))
+                score, reason = None, "ok"
+                if len(past) < self.window or len(used) < self.window:
+                    reason = "missing_window_close"
+                else:
+                    closes = [Decimal(str(r["close"])) for r in rows]
+                    mean, std = fmean(map(float, closes)), pstdev(map(float, closes))
+                    if std == 0.0:
+                        reason = "zero_variance"
+                    else:
+                        score = -(closes[-1] - Decimal(repr(mean))) / Decimal(repr(std))
+                results.append(Signal(instrument, decision_at, formation, latest, score,
+                                      score is not None, reason, keys))
+            return tuple(sorted(results, key=lambda s: s.instrument_id))
