@@ -1,0 +1,9 @@
+# Controle semanal
+
+Três linhas por semana: o que ficou pronto, o que quebrou, o que corta ou adia.
+
+## Semana 1 — Fundação e dados (09/12/2026)
+
+- **Pronto:** pipeline offline reproduzível (`src/qtre/data/pipeline.py`, `make data`) que persiste `data/bars.csv` e `data/manifest.json` com `collected_at`, hashes e validação (sem NaN/vazios, ordenado, sem duplicatas); teste `tests/test_data_pipeline.py`.
+- **Quebrou/pendente:** CI verde na linha integrada exige novo run hospedado (sem push/commit nesta entrega); download real de preços segue bloqueado pelo gate de fonte B3.
+- **Corta/adia:** formato de persistência = CSV (core sem dependências); parquet só fora do core, se justificado.
