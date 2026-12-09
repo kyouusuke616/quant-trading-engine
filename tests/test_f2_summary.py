@@ -23,6 +23,7 @@ class SummaryTests(unittest.TestCase):
             self.assertEqual(summary["incomplete_sessions"], ["2025-02-04"])
             self.assertIsNone(summary["cumulative_return"])
             self.assertEqual(summary["return_status"], "UNAVAILABLE_INCOMPLETE_NAV")
+            self.assertEqual(summary["metrics"], {"status": "NAV_INCOMPLETO", "observations": 66})
             self.assertEqual(summary["final_cash_brl"], Decimal("50712.22"))
             self.assertEqual(summary["costs_brl"], {
                 "spread_cost": Decimal("30.27"),
