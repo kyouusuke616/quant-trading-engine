@@ -74,7 +74,7 @@ nenhum item demonstra desempenho B3.
 - [x] Sensibilidade a custos: nove cenários com replay e auditoria (`docs/sensibilidade-custos-f2-v1.md`)
 - [x] Teste de monotonicidade (mais custo, menos retorno líquido), condicional a fills e agenda comparáveis
 - [x] Resumo descritivo F2: custos, cobertura; NAV incompleto impede retorno acumulado (`src/qtre/validation/summary.py`)
-- [~] Métricas: retorno acumulado, drawdown máximo/duração e giro implementados (`src/qtre/validation/metrics.py`); exposição ainda ausente
+- [x] Métricas: retorno acumulado, drawdown máximo/duração, giro e exposição (`src/qtre/validation/metrics.py`), ligadas a `summarize_f1_run` (chave `metrics`)
 - [x] Retorno anualizado, volatilidade, Sharpe com `periods_per_year` e taxa livre explícitos; NAV incompleto → `NAV_INCOMPLETO`; não finitos e vol. zero rejeitados (`metrics.py`)
 - [x] Testes de métricas com séries pequenas calculadas à mão (`tests/test_f3_metrics.py`)
 - [x] Gráficos SVG sem dependências: curva de capital, drawdown, bruto vs. líquido (`src/qtre/validation/charts.py`)
@@ -176,7 +176,7 @@ nenhum item demonstra desempenho B3.
 
 1. Conferir o run de CI hospedado da branch e rodar `make check` + `make core-test` (baseline: 162 e 145 testes passaram localmente em 09/12/2026).
 2. Semana 2: testes explícitos de prefixo, `t-1` e bola de cristal (revisão independente).
-3. Semana 3: feito (métricas + gráficos); falta exposição e ligar métricas ao resumo F2.
+3. Semana 3: concluída (métricas, exposição, gráficos, resumo F2).
 4. Em paralelo, no lado do usuário: decidir sobre a fonte B3 (destrava F3, Semanas 4–6).
 
 Cada item que mudar o estado deve atualizar este arquivo e citar a evidência

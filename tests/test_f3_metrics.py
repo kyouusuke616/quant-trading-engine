@@ -5,7 +5,7 @@ from decimal import Decimal as D
 
 from qtre.validation.metrics import (MetricsError, annualized_return, annualized_volatility,
                                      cumulative_return, describe_nav, drawdown_series,
-                                     max_drawdown, period_returns, sharpe_ratio, turnover)
+                                     exposure, max_drawdown, period_returns, sharpe_ratio, turnover)
 
 NAV = [D("100"), D("110"), D("99"), D("121"), D("108.9")]
 
@@ -67,18 +67,34 @@ class MetricsTests(unittest.TestCase):
         self.assertEqual(describe_nav(rows, 12, 0), {"status": "NAV_INCOMPLETO", "observations": 3})
 
     def test_describe_nav_complete(self):
-        rows = [{"status": "COMPLETE", "nav_brl": str(v)} for v in NAV]
+        rows = [{"status": "COMPLETE", "nav_brl": str(v), "positions_value_brl": str(v / 2), "cash_brl": str(v / 2)}
+                for v in NAV]
         out = describe_nav(rows, 12, 0)
         self.assertEqual(out["cumulative_return"], D("0.089"))
         self.assertEqual(out["drawdown"]["max_drawdown"], D("-0.1"))
         self.assertIsNotNone(out["sharpe"])
-        flat = describe_nav([{"status": "COMPLETE", "nav_brl": "100"}] * 3, 12, 0)
+        self.assertEqual(out["exposure"]["gross_mean"], D("0.5"))
+        self.assertIsNone(describe_nav(rows, 12, None)["sharpe"])
+        flat = describe_nav([{"status": "COMPLETE", "nav_brl": "100", "positions_value_brl": "0",
+                              "cash_brl": "100"}] * 3, 12, 0)
         self.assertIsNone(flat["sharpe"])
         self.assertIn("sharpe_reason", flat)
 
     def test_turnover(self):
         fills = [{"notional_brl": "1000.00"}, {"notional_brl": "-500.00"}]
         self.assertEqual(turnover(fills, [D(1000), D(2000)]), D("1500") / D("3000"))
+
+
+class ExposureTests(unittest.TestCase):
+    def test_exposure_hand_values(self):
+        rows = [{"status": "COMPLETE", "nav_brl": "100", "positions_value_brl": "60", "cash_brl": "40"},
+                {"status": "COMPLETE", "nav_brl": "200", "positions_value_brl": "150", "cash_brl": "50"}]
+        out = exposure(rows)
+        self.assertEqual(out["gross_mean"], D("0.675"))
+        self.assertEqual((out["gross_max"], out["cash_min"], out["cash_mean"]), (D("0.75"), D("0.25"), D("0.325")))
+        rows[1]["status"] = "NAV_INCOMPLETO"
+        with self.assertRaises(MetricsError):
+            exposure(rows)
 
 
 class ChartTests(unittest.TestCase):

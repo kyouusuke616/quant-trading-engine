@@ -141,9 +141,14 @@ def describe_nav(nav_rows, periods_per_year: int, risk_free_annual) -> dict:
               "periods_per_year": periods_per_year, "risk_free_annual": risk_free_annual,
               "cumulative_return": cumulative_return(nav),
               "drawdown": max_drawdown(nav)}
+    result["exposure"] = exposure(rows)
+    if risk_free_annual is None:
+        result["sharpe"], result["sharpe_reason"] = None, "risk_free_annual not provided"
     for key, fn in (("annualized_return", lambda: annualized_return(nav, periods_per_year)),
                     ("annualized_volatility", lambda: annualized_volatility(nav, periods_per_year)),
                     ("sharpe", lambda: sharpe_ratio(nav, periods_per_year, risk_free_annual))):
+        if key == "sharpe" and risk_free_annual is None:
+            continue
         try:
             result[key] = fn()
         except MetricsError as error:
@@ -157,3 +162,25 @@ def turnover(fills, nav) -> Decimal:
     values = _navs(nav)
     traded = sum((abs(Decimal(str(f["notional_brl"]))) for f in fills), Decimal(0))
     return traded / (2 * (sum(values, Decimal(0)) / len(values)))
+
+
+def exposure(nav_rows) -> dict:
+    """Per-session long exposure, cash and receivable weights over NAV.
+
+    The engine is long-only, so gross == net == positions_value / NAV.
+    Requires every row COMPLETE; never imputes missing marks.
+    """
+    rows = list(nav_rows)
+    if not rows or any(r.get("status") != "COMPLETE" or r.get("nav_brl") is None for r in rows):
+        raise MetricsError("NAV_INCOMPLETO: exposure needs complete marks")
+    long_w, cash_w = [], []
+    for r in rows:
+        nav = Decimal(str(r["nav_brl"]))
+        if nav <= 0:
+            raise MetricsError("NAV must be positive")
+        long_w.append(Decimal(str(r["positions_value_brl"])) / nav)
+        cash_w.append(Decimal(str(r["cash_brl"])) / nav)
+    n = len(rows)
+    return {"gross_mean": sum(long_w, Decimal(0)) / n, "gross_max": max(long_w),
+            "net_mean": sum(long_w, Decimal(0)) / n, "net_max": max(long_w),
+            "cash_mean": sum(cash_w, Decimal(0)) / n, "cash_min": min(cash_w)}
