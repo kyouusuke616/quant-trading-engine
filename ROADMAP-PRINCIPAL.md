@@ -86,8 +86,8 @@ nenhum item demonstra desempenho B3.
 - [x] Momentum 12–2 cross-sectional long-only (`src/qtre/signals/`)
 - [x] Controles `cash` e `equal_weight` (`docs/controles-f2-v1.md`)
 - [x] Resultados salvos e reproduzíveis no sintético: manifesto, hash, seed ou null com motivo (`tools/qtre_experiment.py`, `make experiment`)
-- [ ] Interface `Strategy` com `generate_signal` tipada (depende de aprovação de escopo)
-- [ ] Reversão à média (z-score vs. média móvel) — aprovação de escopo e hipótese pré-registrada
+- [x] Interface `Strategy` com `generate_signal` tipada (`src/qtre/signals/strategy.py`)
+- [x] Reversão à média (z-score vs. média móvel): sinal, pré-registro e ligação ao motor F1 com replay/auditoria (`docs/preregistro-reversao-media-v1.md`, `tests/test_f2_strategy*.py`); na fixture sintética gera 0 ordens (janelas diárias planas), logo só a mecânica é demonstrada
 - [ ] Rodar as estratégias em ≥ 2 ativos/períodos reais, com custos — depende de F3 (dados B3)
 
 **Pronto quando:** as estratégias rodam pelo mesmo motor, com resultados reproduzíveis.
