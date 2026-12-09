@@ -5,7 +5,7 @@ export OMP_NUM_THREADS := 1
 export OPENBLAS_NUM_THREADS := 1
 export MKL_NUM_THREADS := 1
 
-.PHONY: setup core-test test lint format-check config-check codex-check check experiment benchmark
+.PHONY: setup core-test test lint format-check config-check codex-check check experiment benchmark data
 setup:
 	$(PYTHON) -m venv .venv
 	$(DEV_PYTHON) -m pip install --disable-pip-version-check -r requirements-dev.txt
@@ -28,3 +28,5 @@ experiment:
 	$(DEV_PYTHON) tools/qtre_experiment.py run
 benchmark:
 	$(DEV_PYTHON) examples/benchmark_f1.py --repetitions 3
+data:
+	$(DEV_PYTHON) tools/qtre_data.py
