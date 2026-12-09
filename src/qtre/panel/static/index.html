@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QTRE — Painel de ativo</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <form id="search" autocomplete="off">
+    <input id="q" placeholder="Pesquisar ticker da B3 (ex.: BPAC11, PETR4)" maxlength="10" autofocus>
+    <button>Buscar</button>
+  </form>
+  <div id="recent"></div>
+  <p id="status" role="status"></p>
+  <section id="panel" hidden>
+    <header>
+      <h1><span id="sym"></span> <small id="name"></small></h1>
+      <div class="price"><span id="price"></span> <span id="cur"></span>
+        <span id="chg"></span></div>
+      <p class="muted" id="meta"></p>
+    </header>
+    <div class="card">
+      <div id="ranges"></div>
+      <canvas id="chart" height="260"></canvas>
+      <div id="tip"></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h2>Retornos</h2><div id="returns" class="tiles"></div></div>
+      <div class="card"><h2>Sinais técnicos</h2>
+        <svg id="gauge" viewBox="0 0 200 120"></svg>
+        <p id="signal" class="center"></p>
+        <details><summary>Como é calculado</summary><ul id="votes"></ul>
+          <p class="muted">Heurística própria (médias móveis e RSI), não replica o TradingView.</p></details>
+      </div>
+    </div>
+    <div class="card"><h2>Estatísticas</h2><div id="stats" class="kv"></div></div>
+    <div class="card" id="fund"></div>
+    <p class="muted" id="foot"></p>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
