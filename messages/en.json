@@ -1,0 +1,63 @@
+{
+ "tabs": {
+  "asset": "Asset",
+  "sim": "Engine simulation"
+ },
+ "lang": "PT",
+ "banner": "Synthetic data and engine: they demonstrate mechanics, not B3 performance. No statistical conclusion (too few decisions).",
+ "asset": {
+  "placeholder": "Search a B3 ticker (e.g. BPAC11, PETR4)",
+  "search": "Search",
+  "searching": "Fetching",
+  "lastClose": "Last close",
+  "returns": "Returns",
+  "signals": "Technical signals",
+  "how": "How it is computed",
+  "heur": "Own heuristic (moving averages and RSI); does not replicate TradingView.",
+  "stats": "Statistics",
+  "vol": "Volume",
+  "vol30": "Avg. volume (30D)",
+  "hi52": "52-wk high",
+  "lo52": "52-wk low",
+  "fund": "Fundamental indicators",
+  "noFund": "Fundamentals are disabled or not registered for this ticker.",
+  "bull": "bullish",
+  "bear": "bearish",
+  "inPeriod": "over the period",
+  "source": "Source"
+ },
+ "chart": {
+  "hover": "Hover over the chart",
+  "incomplete": "NAV_INCOMPLETO"
+ },
+ "sim": {
+  "title": "F1/F2 engine on a synthetic fixture",
+  "fixture": "Fixture",
+  "control": "Strategy / control",
+  "strategy": "12–2 momentum",
+  "cash": "Control: cash",
+  "equal_weight": "Control: equal weight",
+  "n_decisions": "Monthly decisions",
+  "half_spread_bps": "Half spread (bps)",
+  "slippage_bps": "Slippage (bps)",
+  "fees_bps": "Fees (bps)",
+  "max_name_weight": "Max weight per name",
+  "initial_cash": "Initial cash (BRL)",
+  "run": "Simulate",
+  "running": "Simulating…",
+  "nav": "NAV (BRL)",
+  "integrity": "Integrity",
+  "replayOk": "Independent replay matches the engine",
+  "replayBad": "Replay does NOT match",
+  "incomplete": "sessions with NAV_INCOMPLETO (gap in the chart, never a zero return)",
+  "snapHash": "Snapshot hash",
+  "runId": "Run ID",
+  "codeHash": "Code hash",
+  "seeds": "Seeds",
+  "deterministic": "none (deterministic)",
+  "signalsT": "Signals",
+  "ordersT": "Orders (next-open execution)",
+  "fillsT": "Fills",
+  "ledgerT": "Ledger"
+ }
+}

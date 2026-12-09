@@ -1,0 +1,94 @@
+"use client";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { Chart } from "./Chart";
+import { Gauge } from "./Gauge";
+import { Card, KV } from "./Card";
+import { api, type Ticker } from "@/lib/types";
+import { compact, nf, pct, serverText, tone } from "@/lib/format";
+
+const RANGES = ["1M", "3M", "6M", "YTD", "1Y", "3Y", "5Y", "Max"] as const;
+const MONTHS: Record<string, number> = { "1M": 1, "3M": 3, "6M": 6, "1Y": 12, "3Y": 36, "5Y": 60 };
+
+export function AssetTab() {
+  const t = useTranslations("asset"), locale = useLocale();
+  const [q, setQ] = useState(""), [status, setStatus] = useState(""), [data, setData] = useState<Ticker | null>(null);
+  const [range, setRange] = useState<(typeof RANGES)[number]>("1Y"), [fundTab, setFundTab] = useState(0);
+  const [recent, setRecent] = useState<string[]>([]);
+
+  useEffect(() => setRecent(JSON.parse(localStorage.getItem("recent") ?? "[]")), []);
+  const load = useCallback(async (raw: string) => {
+    const symbol = raw.trim().toUpperCase().replace(/\.SA$/, ""); if (!symbol) return;
+    setStatus(`${t("searching")} ${symbol}…`); setData(null);
+    try {
+      const d = await api<Ticker>("/api/ticker?symbol=" + encodeURIComponent(symbol));
+      setData(d); setStatus(""); history.replaceState(null, "", "#" + symbol);
+      const list = [symbol, ...recent.filter((x) => x !== symbol)].slice(0, 6);
+      setRecent(list); localStorage.setItem("recent", JSON.stringify(list));
+    } catch (e) { setStatus(serverText(locale, (e as Error).message)); }
+  }, [recent, locale, t]);
+  useEffect(() => { if (location.hash.length > 1) void load(location.hash.slice(1)); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const view = useMemo(() => {
+    if (!data) return [];
+    const s = data.series, last = new Date(s[s.length - 1]![0]);
+    let from: Date | null = null;
+    if (range === "YTD") from = new Date(`${last.getFullYear()}-01-01`);
+    else if (MONTHS[range]) { from = new Date(last); from.setMonth(from.getMonth() - MONTHS[range]!); }
+    return from ? s.filter((p) => new Date(p[0]) >= from!) : s;
+  }, [data, range]);
+  const fmt = useCallback((v: number) => nf(locale, 2).format(v), [locale]);
+  const points = useMemo(() => view.map(([label, value]) => ({ label, value,
+    extra: ` · ${pct(locale, value / view[0]![1] - 1)} ${t("inPeriod")}` })), [view, locale, t]);
+  const btn = "rounded-lg px-4 py-2 text-sm";
+
+  return (
+    <div>
+      <form className="flex gap-2" autoComplete="off" onSubmit={(e) => { e.preventDefault(); void load(q); }}>
+        <input value={q} onChange={(e) => setQ(e.target.value)} maxLength={10} placeholder={t("placeholder")} aria-label={t("search")}
+          className="flex-1 rounded-lg border border-[#2a3038] bg-card p-3 text-base uppercase text-fg" />
+        <button className={`${btn} bg-ac text-white`}>{t("search")}</button>
+      </form>
+      <div className="my-2 flex gap-1.5">{recent.map((s) => (
+        <button key={s} type="button" onClick={() => void load(s)} className="rounded-lg bg-card px-2.5 py-1 text-mut">{s}</button>))}</div>
+      <p role="status" className="text-mut">{status}</p>
+      {data && (<>
+        <header>
+          <h1 className="mt-2 text-[22px]">{data.symbol} <small className="text-sm font-normal text-mut">{data.name}</small></h1>
+          <div className="text-[34px] font-semibold">{fmt(data.price)} <span className="text-sm text-mut">{data.currency}</span>{" "}
+            <span className={`ml-2 text-lg ${tone(data.change)}`}>{data.change > 0 ? "+" : ""}{fmt(data.change)} {pct(locale, data.change_pct)}</span></div>
+          <p className="text-[13px] text-mut">{t("lastClose")}: {data.last_date} · {data.exchange}</p>
+        </header>
+        <Card>
+          <div className="mb-2 flex gap-1">{RANGES.map((r) => (
+            <button key={r} type="button" onClick={() => setRange(r)}
+              className={`rounded-lg px-2.5 py-1 ${r === range ? "bg-on text-fg" : "text-mut"}`}>{r}</button>))}</div>
+          <Chart points={points} format={fmt} />
+        </Card>
+        <div className="grid gap-3 md:grid-cols-2">
+          <Card title={t("returns")}><div className="grid grid-cols-3 gap-2">{["1M", "3M", "YTD", "1Y", "3Y", "5Y"].map((k) => {
+            const v = data.returns[k] ?? null;
+            return <div key={k} className="rounded-md bg-tile p-2.5 text-center"><b className={`block ${v == null ? "" : tone(v)}`}>{pct(locale, v)}</b><span className="text-xs text-mut">{k}</span></div>;
+          })}</div></Card>
+          <Card title={t("signals")}>
+            <Gauge signal={data.signal} />
+            <p className="text-center text-xl font-semibold">{serverText(locale, data.signal.label)}</p>
+            <details className="mt-2 text-[13px]"><summary>{t("how")}</summary>
+              <ul>{Object.entries(data.signal.votes).map(([k, x]) => <li key={k}>{serverText(locale, k)}: {x > 0 ? t("bull") : t("bear")}</li>)}
+                {data.signal.rsi14 != null && <li>RSI14 = {nf(locale, 1).format(data.signal.rsi14)}</li>}</ul>
+              <p className="text-mut">{t("heur")}</p></details>
+          </Card>
+        </div>
+        <Card title={t("stats")}><KV rows={[[t("vol"), compact(locale, data.volume)], [t("vol30"), compact(locale, data.volume_avg_30d)],
+          [t("hi52"), fmt(data.high_52w)], [t("lo52"), fmt(data.low_52w)]]} /></Card>
+        <Card title={t("fund")}>{data.fundamentals ? (<>
+          <div className="mb-2 flex gap-1">{data.fundamentals.groups.map((g, i) => (
+            <button key={g.title} type="button" onClick={() => setFundTab(i)} className={`rounded-lg px-3 py-1 ${i === fundTab ? "bg-on" : "text-mut"}`}>{g.title}</button>))}</div>
+          <KV rows={data.fundamentals.groups[fundTab]?.items ?? []} />
+          <p className="text-[13px] text-mut">{data.fundamentals.source}. {data.fundamentals.note}</p></>)
+          : <p className="text-[13px] text-mut">{t("noFund")}</p>}</Card>
+        <p className="text-[13px] text-mut">{serverText(locale, data.source)}. {serverText(locale, data.disclaimer)}</p>
+      </>)}
+    </div>
+  );
+}
