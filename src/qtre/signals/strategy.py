@@ -1,6 +1,6 @@
 """Typed strategy interface and classic strategies sharing the Signal contract."""
 
-from dataclasses import dataclass, fields
+from dataclasses import dataclass, fields, is_dataclass
 from datetime import datetime
 from decimal import Context, Decimal, localcontext
 from statistics import fmean, pstdev
@@ -79,6 +79,16 @@ DEFAULT_STRATEGY_ID = Momentum12_2.strategy_id
 
 
 def strategy_manifest(strategy: Strategy) -> dict:
-    """Identity and parameters recorded in run manifests (JSON-serialisable)."""
-    params = {f.name: getattr(strategy, f.name) for f in fields(strategy) if f.name != "strategy_id"}
+    """Identity and parameters recorded in run manifests (JSON-serialisable).
+
+    Parameters come from an optional ``params`` mapping on the strategy, else from
+    dataclass fields; a plain class without either records empty parameters.
+    """
+    declared = getattr(strategy, "params", None)
+    if declared is not None:
+        params = dict(declared)
+    elif is_dataclass(strategy):
+        params = {f.name: getattr(strategy, f.name) for f in fields(strategy) if f.name != "strategy_id"}
+    else:
+        params = {}
     return {"strategy_id": strategy.strategy_id, "params": params}

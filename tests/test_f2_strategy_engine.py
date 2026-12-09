@@ -46,6 +46,24 @@ class StrategyEngineTests(unittest.TestCase):
                            strategy=MeanReversionZScore(10))["manifest"]["run_id"]
         self.assertNotEqual(a, b)
 
+    def test_plain_class_strategy_is_supported(self):
+        class Plain:
+            strategy_id = "plain_reversal"
+            params = {"window": 20}
+
+            def generate_signal(self, snapshot, *, decision_at, formation_session=None):
+                return MeanReversionZScore(20).generate_signal(
+                    snapshot, decision_at=decision_at, formation_session=formation_session)
+
+        class Bare(Plain):
+            strategy_id = "bare"
+            params = None
+
+        for cls, expected in ((Plain, {"window": 20}), (Bare, {})):
+            manifest = run_f1_monthly(self.snapshot, decision_ats=self.decisions,
+                                      strategy=cls())["manifest"]
+            self.assertEqual(manifest["strategy"], {"strategy_id": cls.strategy_id, "params": expected})
+
     def test_control_cannot_be_combined_with_strategy(self):
         with self.assertRaises(ValueError):
             run_f1_monthly(self.snapshot, decision_ats=self.decisions, control_id="cash",
