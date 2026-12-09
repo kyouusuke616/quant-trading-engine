@@ -1,0 +1,57 @@
+"use strict";
+const I18N = {
+  pt: {
+    tab_asset: "Ativo", tab_sim: "Simulação do motor", lang: "EN",
+    search_ph: "Pesquisar ticker da B3 (ex.: BPAC11, PETR4)", search: "Buscar",
+    searching: "Buscando", last_close: "Último fechamento", returns: "Retornos",
+    signals: "Sinais técnicos", how: "Como é calculado", heur: "Heurística própria (médias móveis e RSI), não replica o TradingView.",
+    stats: "Estatísticas", vol: "Volume", vol30: "Volume médio (30D)", hi52: "Máx. 52 sem.", lo52: "Mín. 52 sem.",
+    fund: "Indicadores fundamentalistas", no_fund: "Fundamentos desativados ou não cadastrados para este ticker.",
+    hover: "Passe o mouse sobre o gráfico", in_period: "no período", up: "alta", down: "baixa",
+    banner: "Dados e motor sintéticos: demonstram a mecânica, não desempenho na B3. Sem conclusão estatística (poucas decisões).",
+    sim_title: "Motor F1/F2 sobre fixture sintética", fixture: "Fixture", control: "Estratégia / controle",
+    c_strategy: "Momentum 12–2", c_cash: "Controle: caixa", c_equal_weight: "Controle: pesos iguais",
+    ndec: "Nº de decisões mensais", half_spread_bps: "Meio spread (bps)", slippage_bps: "Slippage (bps)",
+    fees_bps: "Taxas (bps)", max_name_weight: "Peso máx. por ativo", initial_cash: "Caixa inicial (R$)",
+    run: "Simular", running: "Simulando…", nav_title: "NAV (R$)", integrity: "Integridade",
+    replay_ok: "Replay independente confere com o motor", replay_bad: "Replay NÃO confere",
+    incomplete: "sessões com NAV_INCOMPLETO (lacuna no gráfico, nunca retorno zero)",
+    snap_hash: "Hash do snapshot", run_id: "Run ID", code_hash: "Hash do código", seeds: "Seeds",
+    deterministic: "nenhuma (determinístico)", signals_t: "Sinais", orders_t: "Ordens (execução na próxima abertura)",
+    fills_t: "Execuções", ledger_t: "Lançamentos", err: "Erro",
+    src: "Fonte", map: {},
+  },
+  en: {
+    tab_asset: "Asset", tab_sim: "Engine simulation", lang: "PT",
+    search_ph: "Search a B3 ticker (e.g. BPAC11, PETR4)", search: "Search",
+    searching: "Fetching", last_close: "Last close", returns: "Returns",
+    signals: "Technical signals", how: "How it is computed", heur: "Own heuristic (moving averages and RSI); does not replicate TradingView.",
+    stats: "Statistics", vol: "Volume", vol30: "Avg. volume (30D)", hi52: "52-wk high", lo52: "52-wk low",
+    fund: "Fundamental indicators", no_fund: "Fundamentals are disabled or not registered for this ticker.",
+    hover: "Hover over the chart", in_period: "over the period", up: "bullish", down: "bearish",
+    banner: "Synthetic data and engine: they demonstrate mechanics, not B3 performance. No statistical conclusion (too few decisions).",
+    sim_title: "F1/F2 engine on a synthetic fixture", fixture: "Fixture", control: "Strategy / control",
+    c_strategy: "12–2 momentum", c_cash: "Control: cash", c_equal_weight: "Control: equal weight",
+    ndec: "Monthly decisions", half_spread_bps: "Half spread (bps)", slippage_bps: "Slippage (bps)",
+    fees_bps: "Fees (bps)", max_name_weight: "Max weight per name", initial_cash: "Initial cash (BRL)",
+    run: "Simulate", running: "Simulating…", nav_title: "NAV (BRL)", integrity: "Integrity",
+    replay_ok: "Independent replay matches the engine", replay_bad: "Replay does NOT match",
+    incomplete: "sessions with NAV_INCOMPLETO (gap in the chart, never a zero return)",
+    snap_hash: "Snapshot hash", run_id: "Run ID", code_hash: "Code hash", seeds: "Seeds",
+    deterministic: "none (deterministic)", signals_t: "Signals", orders_t: "Orders (next-open execution)",
+    fills_t: "Fills", ledger_t: "Ledger", err: "Error",
+    src: "Source",
+    map: {
+      "Viés de alta": "Bullish bias", "Viés de baixa": "Bearish bias", "Neutro": "Neutral",
+      "Preço vs": "Price vs", "Ticker inválido: use 4 a 6 letras/números, ex.: BPAC11.": "Invalid ticker: use 4–6 letters/digits, e.g. BPAC11.",
+      "Fonte de cotações indisponível.": "Quote source unavailable.", "Histórico insuficiente para este ticker.": "Not enough history for this ticker.",
+      "Ticker não encontrado ou sem histórico.": "Ticker not found or no history.",
+      "Informativo. Não alimenta o motor nem valida desempenho na B3.": "Informational. Does not feed the engine or validate B3 performance.",
+      "Yahoo Finance (não oficial); fechamentos diários, sem ajuste de proventos": "Yahoo Finance (unofficial); daily closes, not adjusted for dividends",
+    },
+  },
+};
+let LANG = localStorage.getItem("lang") || (navigator.language || "pt").toLowerCase().startsWith("en") ? "en" : "pt";
+if (localStorage.getItem("lang")) LANG = localStorage.getItem("lang");
+const t = (k) => I18N[LANG][k] ?? I18N.pt[k] ?? k;
+const tr = (s) => { const m = I18N[LANG].map; if (m[s]) return m[s]; for (const k in m) if (s.startsWith(k)) return m[k] + s.slice(k.length); return s; };
