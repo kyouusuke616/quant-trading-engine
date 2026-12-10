@@ -1,183 +1,188 @@
-# ROADMAP PRINCIPAL — QTRE (documento de orquestração)
+# ROADMAP PRINCIPAL — QTRE
 
-Este é o documento principal de acompanhamento. Ele funde o roadmap de 8 semanas
-(motor pequeno, correto e verificável, relatório honesto) com o estado real do
-repositório QTRE (`docs/status-projeto.md`, `docs/roadmap-competencias.md`,
-`docs/especificacao-tecnica.md`). Em caso de conflito técnico, prevalece a
-especificação técnica; as regras de `AGENTS.md` continuam em vigor.
+Documento principal de acompanhamento e orquestração. Funde o roadmap de 8 semanas
+(motor pequeno, correto, verificável; relatório honesto) com o estado real do repositório.
+Contratos técnicos: `docs/especificacao-tecnica.md` (prevalece em conflito),
+`docs/roadmap-competencias.md`, `docs/status-projeto.md`. Regras: `AGENTS.md`.
 
-Legenda: `[x]` feito (com evidência no repositório) · `[ ]` pendente ·
-`[~]` parcial (o item diz o que falta) · `[-]` descartado/adaptado por conflito
-com `AGENTS.md` (o item diz o porquê).
+**Legenda:** `[x]` feito e testado (no sintético) · `[~]` parcial · `[ ]` pendente ·
+`[-]` descartado/adaptado · 🔒 exige decisão ou aprovação do usuário · ⛔ bloqueado por dados B3.
 
-Estado verificado em 09/12/2026 contra a branch `claude/admiring-dirac-eeekzf`
-(base `4657b98`). "Feito" significa implementado e testado **no sintético**;
-nenhum item demonstra desempenho B3.
-
-## Regras herdadas dos dois roadmaps
-
-- Rigor acima de retorno; resultados negativos entram no relatório.
-- Uma estratégia nova só entra depois que motor e validação da etapa anterior
-  estiverem testados. Se atrasar: cortar GARCH e C++, nunca testes ou relatório.
-- Decimal na contabilidade; núcleo em biblioteca padrão; sem alterar lógica
-  financeira sem aprovação explícita de escopo.
-- `available_at <= decision_at`; ordem antes do fill; execução no próximo open.
-- Sem execução ao vivo, corretoras, intradiário ou alegação de rentabilidade.
-- Fora do escopo: Black-Scholes, Monte Carlo de opções, demais projetos do laboratório.
-- Sem commit/push/merge sem pedido explícito. Máx. 3 agentes simultâneos
-  (primário + 2), arquivos disjuntos.
-
-## Decisões de adaptação (roadmap de 8 semanas → QTRE)
-
-| Roadmap de 8 semanas | Adaptação no QTRE | Motivo |
-|---|---|---|
-| Motor vetorizado, um ativo, pandas | Mantém o motor mensal cross-sectional em Decimal | `AGENTS.md`: núcleo só stdlib; Decimal não é trocado por velocidade |
-| `shift(1)` | Execução no próximo open, ordem antes do fill | Já é o contrato F1 |
-| yfinance como fonte | Só sondagem exploratória; fonte B3 auditada é gate | `docs/sondagem-yfinance-2026-11-04.md`, contrato C1–C9 |
-| Parquet | Snapshot versionado com hashes (CSV/JSON); parquet só fora do core, se justificado | Núcleo sem dependências |
-| Mean reversion, EWMA/GARCH | Entram só após aprovação de escopo e após a referência momentum 12–2 | Mudança de lógica/estratégia exige aprovação |
-| C++ opcional | Opcional, fora do core, só com testes de paridade exatos | Corte previsto no roadmap |
+**Verificado em 10/12/2026** na branch `claude/clever-hypatia-rsn2op`. Nenhum item
+demonstra desempenho B3. Contagem de testes (150) vem do `status-projeto.md`; não foi reexecutada.
 
 ---
 
-## Semana 1 — Fundação e dados
+## 1. Painel
 
-- [x] Estrutura do repo, `pyproject.toml`, `.gitignore`, ruff e pytest (`Makefile`, `requirements-dev.txt`)
-- [x] Também `unittest` do core (`make core-test`) e validação de ambiente (`make check`)
-- [x] Snapshot de dados versionado com manifesto e hashes (`src/qtre/data/snapshot.py`, `contrato-snapshot-v2.md`)
-- [x] Gerador de dados sintéticos sem rede (`examples/generate_*fixture*.py`)
-- [x] CI no GitHub Actions (`.github/workflows/quant-validation.yml`, Python 3.10 e 3.14)
-- [x] CI verde na linha integrada atual — run `Quant validation` de `main` @ `185daaa` concluído com sucesso (verificado via `gh api` em 10/12/2026)
-- [~] Download de preços — só sondagem exploratória (`src/qtre/data/yfinance_probe.py`), fora do backtest causal; download real bloqueado pelo gate de fonte B3
-- [x] Pipeline de dados reproduzível com **data de coleta registrada** (`src/qtre/data/pipeline.py`; `collected_at` no manifesto)
-- [x] `make data`: gera e valida (sem NaN/vazio, datas ordenadas, sem duplicatas, hashes) — `tools/qtre_data.py`, `tests/test_data_pipeline.py`; `make data` → `DATA OK: 6 bars`; `make check` → 162 testes; `make core-test` → 145 testes (09/12/2026)
-- [x] Persistência em CSV em `data/` (decisão: CSV; parquet só fora do core, se justificado)
+| Semana | Tema | Estado | Principal lacuna |
+|---|---|---|---|
+| 1 | Fundação e dados | ~70% | `make data` e data de coleta |
+| 2 | Motor e causalidade | ~90% | Teste explícito de `t-1` na posição |
+| 3 | Custos e métricas | ~45% | Módulo de métricas (drawdown, Sharpe, CAGR) e gráficos |
+| 4 | Estratégias | ~40% | Reversão à média, interface `Strategy`, dados reais ⛔ |
+| 5 | Validação | ~25% | Walk-forward e janela final ⛔ |
+| 6 | Robustez | ~20% | Mapa de sensibilidade, Deflated Sharpe, EWMA |
+| 7 | Relatório | ~25% | `report/REPORT.md` e gráficos |
+| 8 | Polimento | ~15% | `make all`, README final, clone limpo |
 
-**Pronto quando:** `make data` valida os dados e o CI fica verde na linha integrada. *(`make data` pronto; falta confirmar CI hospedado.)*
+Percentuais são estimativa qualitativa dos itens abaixo, não uma métrica.
 
-## Semana 2 — Motor de backtest
+## 2. Regras fixas
 
-- [x] Motor F1 sintético: quatro decisões mensais, ordens, fills, eventos, livro, NAV (`src/qtre/backtest/`)
-- [x] Replay independente que reconstrói caixa, posições e NAV (`tests/test_f1_replay.py`)
-- [x] Causalidade por contrato: `available_at <= decision_at`, ordem antes do fill (`test_f0_snapshot.py`, `test_f1_signal.py`)
-- [x] Fixture com vazamento é rejeitada pela auditoria (`docs/auditoria-f2-v1.md`, `test_f2_audit.py`)
-- [-] `run_backtest(precos, sinal, custos)` vetorizado de um ativo — substituído pelo motor mensal em Decimal
-- [x] Teste explícito de prefixo: sinal com apenas as linhas disponíveis em `k` idêntico ao da série completa, nas três decisões (`tests/test_f2_lookahead.py`)
-- [x] Ordens em `t` não mudam ao corromper todo dado com `available_at` posterior (barras, opens, ações) (`tests/test_f2_lookahead.py`)
-- [x] Teste "bola de cristal": ativo que triplica no futuro não altera as ordens; NAV do motor < 1/10 do retorno do oráculo (`tests/test_f2_lookahead.py`)
+- Rigor acima de retorno; resultados negativos entram no relatório.
+- Estratégia nova só entra após motor e validação anteriores testados.
+- **Corte, se atrasar:** GARCH e C++ primeiro. Nunca testes nem relatório.
+- Decimal na contabilidade; núcleo só stdlib; sem mudar lógica financeira sem aprovação.
+- `available_at <= decision_at`; ordem antes do fill; execução no próximo open.
+- Sem execução ao vivo, corretoras, intradiário ou alegação de rentabilidade.
+- Fora do escopo: Black-Scholes, Monte Carlo de opções, outros projetos do laboratório.
+- Sem commit, push ou merge sem pedido. Máx. 3 agentes (primário + 2), arquivos disjuntos.
 
-**Pronto quando:** testes de look-ahead (prefixo e bola de cristal) passam.
+## 3. Adaptações do roadmap de 8 semanas ao QTRE
 
-## Semana 3 — Custos e métricas
+| Roadmap original | No QTRE | Motivo |
+|---|---|---|
+| Motor vetorizado, um ativo, pandas | Motor mensal cross-sectional em Decimal | Núcleo stdlib; Decimal não sai por velocidade |
+| `shift(1)` | Ordem no fechamento, fill no próximo open | Contrato F1 |
+| yfinance como fonte | Só sondagem exploratória; fonte B3 auditada é gate | `sondagem-yfinance-2026-11-04.md` |
+| Parquet | Snapshot JSON com hash; parquet só fora do core 🔒 | Sem dependências no core |
+| Mean reversion, EWMA/GARCH | Só depois da referência momentum 🔒 | Mudança de estratégia exige aprovação |
+| C++ opcional | Fora do core, com paridade exata | Primeiro corte |
 
-- [x] Custos aplicados em fills, lotes, caixa e NAV com valores manuais (`test_f1_*`)
-- [x] Sensibilidade a custos: nove cenários com replay e auditoria (`docs/sensibilidade-custos-f2-v1.md`)
-- [x] Teste de monotonicidade (mais custo, menos retorno líquido), condicional a fills e agenda comparáveis
-- [x] Resumo descritivo F2: custos, cobertura; NAV incompleto impede retorno acumulado (`src/qtre/validation/summary.py`)
-- [x] Métricas: retorno acumulado, drawdown máximo/duração, giro e exposição (`src/qtre/validation/metrics.py`), ligadas a `summarize_f1_run` (chave `metrics`)
-- [x] Retorno anualizado, volatilidade, Sharpe com `periods_per_year` e taxa livre explícitos; NAV incompleto → `NAV_INCOMPLETO`; não finitos e vol. zero rejeitados (`metrics.py`)
-- [x] Testes de métricas com séries pequenas calculadas à mão (`tests/test_f3_metrics.py`)
-- [x] Gráficos SVG sem dependências: curva de capital, drawdown, bruto vs. líquido (`src/qtre/validation/charts.py`)
+---
 
-**Pronto quando:** com custo zero o retorno bate com o manual e a métrica de drawdown/Sharpe tem teste exato.
+## 4. Semanas
 
-## Semana 4 — Estratégias clássicas
+### Semana 1 — Fundação e dados
+- [x] Estrutura, `pyproject.toml`, `.gitignore`, ruff, pytest, `unittest` do core, `make check`
+- [x] Snapshot com manifesto e SHA-256 (`src/qtre/data/snapshot.py`)
+- [x] Fixtures sintéticas sem rede (`examples/generate_*`)
+- [x] CI GitHub Actions, Python 3.10 e 3.14
+- [~] CI verde na linha atual — último run verificado é de `93d8dd9`
+- [~] Download de preços — só sondagem (`yfinance_probe.py`), fora do backtest causal
+- [ ] Pipeline reproduzível com data de coleta registrada
+- [ ] `make data`: valida NaN, ordem de datas e duplicatas
+- [ ] Formato de persistência em `data/` 🔒
 
-- [x] Momentum 12–2 cross-sectional long-only (`src/qtre/signals/`)
-- [x] Controles `cash` e `equal_weight` (`docs/controles-f2-v1.md`)
-- [x] Resultados salvos e reproduzíveis no sintético: manifesto, hash, seed ou null com motivo (`tools/qtre_experiment.py`, `make experiment`)
-- [x] Interface `Strategy` com `generate_signal` tipada (`src/qtre/signals/strategy.py`)
-- [x] Reversão à média (z-score vs. média móvel): sinal, pré-registro e ligação ao motor F1 com replay/auditoria (`docs/preregistro-reversao-media-v1.md`, `tests/test_f2_strategy*.py`); na fixture sintética gera 0 ordens (janelas diárias planas), logo só a mecânica é demonstrada
-- [ ] Rodar as estratégias em ≥ 2 ativos/períodos reais, com custos — depende de F3 (dados B3)
+**Pronto quando:** `make data` valida e o CI fica verde na linha integrada.
 
-**Pronto quando:** as estratégias rodam pelo mesmo motor, com resultados reproduzíveis.
+### Semana 2 — Motor e causalidade
+- [x] Motor F1: quatro decisões mensais, ordens, fills, eventos, livro, NAV
+- [x] Replay independente (`test_f1_replay.py`)
+- [x] Dado futuro não altera sinal nem ordens (`test_future_price_cannot_change_signal`, `test_future_prices_do_not_rewrite_second_orders`, `test_future_opens_*`)
+- [x] Snapshot rejeita dado futuro; auditoria rejeita fixture com vazamento (`test_f2_audit.py`)
+- [-] `run_backtest` vetorizado de um ativo — substituído pelo motor mensal
+- [ ] Teste explícito: posição em `t` depende só de informação até `t-1`
+- [ ] Teste de prefixo literal (sinal com dados até `k` == sinal na série completa nas `k` primeiras datas), se os existentes não o cobrirem
 
-## Semana 5 — Validação
+**Pronto quando:** testes de look-ahead passam e o sinal "bola de cristal" é rejeitado.
 
-- [x] Protocolo de pesquisa v1: cortes cronológicos, tentativas e baseline definidos (`protocolo-pesquisa-f2-v1.md`)
-- [x] Preparação ML: divisões temporais sintéticas com purga e testes de vazamento (`protocolo-ml-v1.md`, `test_ml_examples.py`)
-- [~] Walk-forward e inferência — método previsto; 4 ciclos sintéticos não permitem separação temporal útil
-- [ ] Separação treino/validação/teste final em dados reais auditados (janela final reservada)
-- [~] Walk-forward: mecânica pronta (`src/qtre/validation/walk_forward.py`, `tests/test_f3_walk_forward.py`, só sintético); curva OOS por estratégia exige dados reais
-- [~] Comparação in-sample vs. out-of-sample: função no `walk_forward.py`; documentação com dados reais pendente
+### Semana 3 — Custos e métricas
+- [x] Custos em fills, lotes, caixa e NAV com valores manuais
+- [x] Sensibilidade: nove cenários com replay e auditoria
+- [x] Monotonicidade custo → retorno (condicional a fills comparáveis)
+- [x] Resumo descritivo; NAV incompleto impede retorno acumulado
+- [ ] Módulo de métricas: retorno acumulado e anualizado, volatilidade, drawdown (valor e duração), giro, exposição
+- [ ] Sharpe com frequência e taxa livre de risco explícitas; rejeitar não finitos
+- [ ] Testes com série pequena calculada à mão
+- [ ] Gráficos: capital, drawdown, bruto vs. líquido
 
-**Pronto quando:** existe uma curva out-of-sample por estratégia e a diferença para o in-sample está documentada. **Bloqueado por dados (F3).**
+**Pronto quando:** custo zero bate com o cálculo manual e cada métrica tem oráculo exato.
 
-## Semana 6 — Robustez e múltiplos testes
+### Semana 4 — Estratégias
+- [x] Momentum 12–2 long-only (`src/qtre/signals/`)
+- [x] Controles `cash` e `equal_weight`
+- [x] Execução reproduzível: manifesto, hash, seed (ou null com motivo) via `make experiment`
+- [ ] Interface `Strategy` tipada 🔒
+- [ ] Reversão à média (z-score) com hipótese pré-registrada 🔒
+- [ ] ≥ 2 ativos/períodos reais com custos ⛔
 
-- [x] Custos 1x a 3x+ para achar onde a estratégia deixa de sobreviver (nove cenários, sintético)
-- [x] Registro agregado de tentativas (N) alimentando o DSR — `AttemptRegistry` em `src/qtre/validation/selection.py` (hash do registro); ainda não ligado a `tools/qtre_experiment.py`
-- [x] Mapa de sensibilidade de parâmetros (região vs. ponto isolado) — `sensitivity_map` (`selection.py`), oráculos manuais; grade real depende de dados
-- [x] Deflated Sharpe Ratio com N contado — `deflated_sharpe_ratio` (`inference.py`); fórmulas ainda não conferidas contra as páginas originais dos artigos
-- [x] Incerteza por bootstrap circular em blocos, com bloco/semente declarados — `block_bootstrap_ci` (`inference.py`)
-- [x] Estratégia de volatilidade EWMA (vol targeting) — escopo aprovado; `src/qtre/signals/ewma.py`, `tests/test_f6_ewma.py`, `docs/preregistro-volatilidade-ewma-v1.md` (só mecânica sintética)
-- [-] GARCH — cortado por decisão do usuário (registrado em `docs/LOG.md`)
-- [~] Veredito explícito por estratégia — regra numérica pré-registrada (`selection.verdict`, `docs/criterios-veredito-f6-v1.md`); sintético fica `INCONCLUSIVO_SINTETICO`, veredito real depende de dados B3
+### Semana 5 — Validação
+- [x] Protocolo F2 v1 e protocolo ML v1 (purga, cortes, testes de vazamento)
+- [~] Walk-forward e inferência: método previsto; 4 ciclos sintéticos não bastam
+- [ ] Cortes treino/validação/teste final em dados auditados, janela final reservada ⛔
+- [ ] Curva OOS única por estratégia via walk-forward ⛔
+- [ ] Comparação in-sample vs. out-of-sample ⛔
 
-**Pronto quando:** cada estratégia tem veredito numérico. **Sintético não estabelece significância.**
+### Semana 6 — Robustez e múltiplos testes
+- [x] Sensibilidade a custos (sintético)
+- [~] Registro de tentativas: exigido pelo protocolo; falta registro agregado que alimente N
+- [ ] Mapa de sensibilidade de parâmetros
+- [ ] Deflated Sharpe com N contado
+- [ ] Incerteza com método para dependência temporal (ex.: bootstrap em blocos)
+- [ ] EWMA / vol targeting 🔒
+- [ ] GARCH 🔒 (primeiro corte)
+- [ ] Veredito numérico (sobrevive / não sobrevive) por estratégia
 
-## Semana 7 — Relatório
+### Semana 7 — Relatório
+- [x] Relatório comparativo F2 sintético; resumo e limitações
+- [ ] `report/REPORT.md` (3–5 páginas, incluindo resultados negativos)
+- [ ] 2–3 gráficos
+- [ ] Limitações: viés de sobrevivência, ajuste de dados, custos simplificados
 
-- [x] Relatório comparativo F2 sintético (`src/qtre/validation/comparative_report.py`, `contrato-relatorio-comparativo-f2-v1.md`)
-- [x] Resumo F2 e acompanhamento de limitações (`resumo-f2-v1.md`, `status-projeto.md`)
-- [ ] `report/REPORT.md` (3–5 páginas): pergunta, dados, metodologia, resultados, limitações, conclusões incluindo negativas
-- [ ] 2–3 gráficos do relatório
-- [ ] Seção de limitações com viés de sobrevivência, ajuste de dados, custos simplificados
+### Semana 8 — Polimento
+- [x] README e `docs/codex/`; benchmark serial F1
+- [ ] README final; `make all`; teste de clone limpo
+- [ ] Revisão de docstrings e cobertura das partes críticas
+- [ ] Texto curto (3 linhas) para currículo/LinkedIn
+- [ ] *Opcional:* núcleo C++ com paridade exata
 
-**Pronto quando:** alguém que nunca viu o código entende o que foi feito e por que os números podem estar errados.
+---
 
-## Semana 8 — Polimento
+## 5. Trilha exclusiva do QTRE
 
-- [x] README existente (`README.md`) e documentação Codex (`docs/codex/`)
-- [~] Benchmark serial do F1 (`examples/benchmark_f1.py`) — base para comparação futura
-- [ ] README final: o que é, instalar, reproduzir, resultado resumido, limitações
-- [ ] `make all` reproduz tabelas e gráficos do relatório
-- [ ] Revisão de nomes, docstrings e cobertura das partes críticas
-- [ ] Teste de clone limpo (`git clone` + `make all`)
-- [ ] Versão curta (3 linhas) para currículo/LinkedIn
-- [ ] *Opcional:* núcleo C++ com testes de paridade exatos (saída idêntica ao Python)
+**F3/F4 — dados brasileiros** (caminho crítico para as semanas 4–6)
+- [x] Auditoria inicial, contrato C1–C9, protocolo de amostra B3
+- [x] Minuta de solicitação à fonte (não enviada)
+- [ ] Decisão sobre fonte, licença e direitos 🔒
+- [ ] Envio e resposta por escrito
+- [ ] Amostra ingerida e auditada: universo histórico, deslistados, eventos, `available_at`, benchmark
+- [ ] Relatório de qualidade com vieses rotulados
+- [ ] Cortes e janela final fixados antes da análise
+- [ ] Referência momentum 12–2 em desenvolvimento/validação
 
-## Trilha exclusiva do QTRE (não existe no roadmap de 8 semanas)
-
-**F3/F4 — dados brasileiros e referência histórica**
-
-- [x] Auditoria inicial da fonte histórica e contrato C1–C9 (`auditoria-fonte-historica-b3-2026-11-09.md`, `contrato-auditoria-fonte-historica-v1.md`)
-- [x] Protocolo de amostra histórica B3 pré-registrado (`protocolo-amostra-historica-b3-v1.md`)
-- [x] Minuta de solicitação à fonte (`solicitacao-fonte-historica-b3-v1.md`) — **não enviada**
-- [ ] Decisão sobre fonte, licença e direitos (gate do usuário)
-- [ ] Envio da solicitação e resposta por escrito
-- [ ] Amostra autorizada ingerida e auditada (universo histórico, deslistados, eventos, `available_at`, benchmark)
-- [ ] Relatório de qualidade de dados com vieses remanescentes rotulados
-- [ ] Cortes de desenvolvimento, validação e teste final fixados **antes** da análise
-- [ ] Referência momentum 12–2 nas janelas de desenvolvimento/validação
-
-**Auditabilidade (plano v1 — `plano-integracao-lacunas-qtre-v1.md`)**
-
-- [x] Plano e revisões publicados (`docs/reviews/`)
-- [~] E1 — trilha de decisão: contrato E1a escrito (`docs/contrato-trilha-decisao-v1.md`, sem testes); falta E1b (captura, replay e contraprovas)
-- [ ] E2 — gate de qualidade da fonte (acompanha F3)
-- [ ] E3 — impacto de revisões (depende de versões de fonte)
-- [ ] E4 — proteção da janela final (antes de abrir o teste final)
+**Auditabilidade** (`plano-integracao-lacunas-qtre-v1.md`)
+- [x] Plano e revisões publicados
+- [ ] E1 trilha de decisão (pode começar no sintético) · [ ] E2 gate da fonte · [ ] E3 revisões · [ ] E4 proteção da janela final
 
 **Extensão ML**
+- [x] Protocolo, contratos e testes de purga (sem treino)
+- [ ] Fatores e rótulos de dados auditados ⛔
+- [ ] Modelo linear regularizado; tentativas e seeds versionadas
+- [ ] Comparação congelada na janela final
 
-- [x] Protocolo ML v1, contratos de exemplos e cortes, testes de purga (sintético, sem treino)
-- [ ] Fatores calculados a partir de dados auditados
-- [ ] Rótulos econômicos com disponibilidade real e isolamento material do teste final
-- [ ] Modelo linear regularizado antes de modelos complexos; tentativas e seeds versionadas
-- [ ] Comparação congelada: momentum, controles e ML na janela final reservada
+**Controle semanal**
+- [ ] Criar `docs/LOG.md`; ao fim de cada semana, 3 linhas: pronto, quebrou, corta/adia
 
-## Controle semanal (`docs/LOG.md`)
+---
 
-- [x] Criar `docs/LOG.md`
-- [~] Cada semana, 3 linhas: o que ficou pronto, o que quebrou, o que corta ou adia — semana 1 registrada
+## 6. Orquestração
 
-## Próximos passos sugeridos (ordem de orquestração)
+**Caminho crítico:** decisão sobre a fonte B3 → amostra auditada → semanas 4, 5 e 6 reais. Tudo que não depende de dados reais deve avançar enquanto isso.
 
-1. Conferir o run de CI hospedado da branch e rodar `make check` + `make core-test` (baseline: 162 e 145 testes passaram localmente em 09/12/2026).
-2. Semana 2: testes explícitos de prefixo, `t-1` e bola de cristal (revisão independente).
-3. Semana 3: concluída (métricas, exposição, gráficos, resumo F2).
-4. Em paralelo, no lado do usuário: decidir sobre a fonte B3 (destrava F3, Semanas 4–6).
+**Trilha A — sem dados reais (executável agora)**
 
-Cada item que mudar o estado deve atualizar este arquivo e citar a evidência
-(comando executado e resultado).
+| Ordem | Entrega | Skill / papel | Revisão |
+|---|---|---|---|
+| 0 | Baseline: `make check` e `make core-test` | primário | — |
+| 1 | Módulo de métricas com oráculos manuais | `quant-backtest` | independente (numérico) |
+| 2 | Testes de `t-1` e prefixo | `quant-research` | independente (causal) |
+| 3 | `make data` e pipeline com data de coleta | `quant-performance` / primário | — |
+| 4 | Registro de tentativas e Deflated Sharpe | `quant-risk` | independente (numérico) |
+| 5 | `docs/LOG.md` e esqueleto de `report/REPORT.md` | primário | — |
+
+**Trilha B — decisões do usuário 🔒:** fonte B3 e envio da solicitação; formato de persistência; aprovar reversão à média, `Strategy` e EWMA.
+
+**Concorrência:** primário + até 2 workers, arquivos disjuntos (ex.: A = `src/qtre/validation/metrics`, B = `tests` de causalidade). Handoff com evidência (comando e resultado).
+
+## 7. Riscos
+
+| Risco | Mitigação |
+|---|---|
+| Sem fonte B3 licenciada, semanas 4–6 ficam só sintéticas | Tratar o gate como caminho crítico; rotular tudo como sintético |
+| Escopo cresce antes da referência estar validada | Regra de entrada de estratégia (seção 2) |
+| Sharpe/DSR mal calculados sobre amostra mínima | Oráculos manuais, revisão independente, sem alegar significância no sintético |
+| Janela final consultada para escolher parâmetros | E4 antes de abrir o teste final |
+
+Cada mudança de estado atualiza este arquivo e cita a evidência (comando e resultado).
