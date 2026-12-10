@@ -98,21 +98,21 @@ nenhum item demonstra desempenho B3.
 - [x] Preparação ML: divisões temporais sintéticas com purga e testes de vazamento (`protocolo-ml-v1.md`, `test_ml_examples.py`)
 - [~] Walk-forward e inferência — método previsto; 4 ciclos sintéticos não permitem separação temporal útil
 - [ ] Separação treino/validação/teste final em dados reais auditados (janela final reservada)
-- [ ] Walk-forward: parâmetros na janela de treino, aplicados na seguinte, curva OOS única por estratégia
-- [ ] Comparação in-sample vs. out-of-sample documentada
+- [~] Walk-forward: mecânica pronta (`src/qtre/validation/walk_forward.py`, `tests/test_f3_walk_forward.py`, só sintético); curva OOS por estratégia exige dados reais
+- [~] Comparação in-sample vs. out-of-sample: função no `walk_forward.py`; documentação com dados reais pendente
 
 **Pronto quando:** existe uma curva out-of-sample por estratégia e a diferença para o in-sample está documentada. **Bloqueado por dados (F3).**
 
 ## Semana 6 — Robustez e múltiplos testes
 
 - [x] Custos 1x a 3x+ para achar onde a estratégia deixa de sobreviver (nove cenários, sintético)
-- [x] Registro agregado de tentativas (N) alimentando o DSR — `AttemptRegistry` em `src/qtre/validation/robustness.py`; ainda não ligado a `tools/qtre_experiment.py`
-- [x] Mapa de sensibilidade de parâmetros (região vs. ponto isolado) — `sensitivity_map`, oráculos manuais; grade real depende de dados
-- [x] Deflated Sharpe Ratio com N contado — `deflated_sharpe_ratio`; fórmulas ainda não conferidas contra os artigos originais (`docs/robustez-f2-v1.md`)
-- [x] Incerteza por bootstrap de blocos móveis, com bloco/semente/limites declarados — `block_bootstrap_ci`
-- [ ] Estratégia de volatilidade EWMA (vol targeting) — aprovação de escopo
-- [ ] GARCH — **cortar primeiro se atrasar**
-- [~] Veredito explícito por estratégia — regra numérica em `strategy_verdict`; sintético fica limitado a `INCONCLUSIVO`, veredito real depende de dados B3
+- [x] Registro agregado de tentativas (N) alimentando o DSR — `AttemptRegistry` em `src/qtre/validation/selection.py` (hash do registro); ainda não ligado a `tools/qtre_experiment.py`
+- [x] Mapa de sensibilidade de parâmetros (região vs. ponto isolado) — `sensitivity_map` (`selection.py`), oráculos manuais; grade real depende de dados
+- [x] Deflated Sharpe Ratio com N contado — `deflated_sharpe_ratio` (`inference.py`); fórmulas ainda não conferidas contra as páginas originais dos artigos
+- [x] Incerteza por bootstrap circular em blocos, com bloco/semente declarados — `block_bootstrap_ci` (`inference.py`)
+- [x] Estratégia de volatilidade EWMA (vol targeting) — escopo aprovado; `src/qtre/signals/ewma.py`, `tests/test_f6_ewma.py`, `docs/preregistro-volatilidade-ewma-v1.md` (só mecânica sintética)
+- [-] GARCH — cortado por decisão do usuário (registrado em `docs/LOG.md`)
+- [~] Veredito explícito por estratégia — regra numérica pré-registrada (`selection.verdict`, `docs/criterios-veredito-f6-v1.md`); sintético fica `INCONCLUSIVO_SINTETICO`, veredito real depende de dados B3
 
 **Pronto quando:** cada estratégia tem veredito numérico. **Sintético não estabelece significância.**
 

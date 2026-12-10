@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Chart } from "./Chart";
+import { CandleChart } from "./CandleChart";
 import { Gauge } from "./Gauge";
 import { Card, KV } from "./Card";
 import { api, type Ticker } from "@/lib/types";
@@ -11,9 +12,10 @@ const RANGES = ["1M", "3M", "6M", "YTD", "1Y", "3Y", "5Y", "Max"] as const;
 const MONTHS: Record<string, number> = { "1M": 1, "3M": 3, "6M": 6, "1Y": 12, "3Y": 36, "5Y": 60 };
 
 export function AssetTab() {
-  const t = useTranslations("asset"), locale = useLocale();
+  const t2 = useTranslations("chart"), t = useTranslations("asset"), locale = useLocale();
   const [q, setQ] = useState(""), [status, setStatus] = useState(""), [data, setData] = useState<Ticker | null>(null);
   const [range, setRange] = useState<(typeof RANGES)[number]>("1Y"), [fundTab, setFundTab] = useState(0);
+  const [mode, setMode] = useState<"candles" | "line">("candles");
   const [recent, setRecent] = useState<string[]>([]);
 
   useEffect(() => setRecent(JSON.parse(localStorage.getItem("recent") ?? "[]")), []);
@@ -37,6 +39,10 @@ export function AssetTab() {
     else if (MONTHS[range]) { from = new Date(last); from.setMonth(from.getMonth() - MONTHS[range]!); }
     return from ? s.filter((p) => new Date(p[0]) >= from!) : s;
   }, [data, range]);
+  const candleView = useMemo(() => {
+    if (!data || !view.length) return [];
+    const from = view[0]![0]; return data.candles.filter((c) => c[0] >= from);
+  }, [data, view]);
   const fmt = useCallback((v: number) => nf(locale, 2).format(v), [locale]);
   const points = useMemo(() => view.map(([label, value]) => ({ label, value,
     extra: ` · ${pct(locale, value / view[0]![1] - 1)} ${t("inPeriod")}` })), [view, locale, t]);
@@ -63,7 +69,12 @@ export function AssetTab() {
           <div className="mb-2 flex gap-1">{RANGES.map((r) => (
             <button key={r} type="button" onClick={() => setRange(r)}
               className={`rounded-lg px-2.5 py-1 ${r === range ? "bg-on text-fg" : "text-mut"}`}>{r}</button>))}</div>
-          <Chart points={points} format={fmt} />
+          <div className="mb-2 flex gap-1">{(["candles", "line"] as const).map((m) => (
+            <button key={m} type="button" onClick={() => setMode(m)}
+              className={`rounded-lg px-2.5 py-1 ${m === mode ? "bg-on text-fg" : "text-mut"}`}>{t2(m)}</button>))}</div>
+          {mode === "candles" && candleView.length > 0
+            ? <CandleChart candles={candleView} format={fmt} />
+            : <Chart points={points} format={fmt} />}
         </Card>
         <div className="grid gap-3 md:grid-cols-2">
           <Card title={t("returns")}><div className="grid grid-cols-3 gap-2">{["1M", "3M", "YTD", "1Y", "3Y", "5Y"].map((k) => {

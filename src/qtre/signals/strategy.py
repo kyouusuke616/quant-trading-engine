@@ -92,3 +92,16 @@ def strategy_manifest(strategy: Strategy) -> dict:
     else:
         params = {}
     return {"strategy_id": strategy.strategy_id, "params": params}
+
+
+def exposure_scale(strategy: Strategy | None, snapshot: Snapshot, *, decision_at: datetime,
+                   formation_session: str, selected: tuple[Signal, ...]) -> Decimal:
+    """Fraction of NAV to invest (0 < scale <= 1); 1 unless the strategy defines `exposure_scale`."""
+    method = getattr(strategy, "exposure_scale", None)
+    if method is None:
+        return Decimal(1)
+    scale = method(snapshot, decision_at=decision_at, formation_session=formation_session,
+                   selected=tuple(selected))
+    if not isinstance(scale, Decimal) or not Decimal(0) < scale <= Decimal(1):
+        raise ValueError("exposure_scale must be a Decimal in (0, 1]")
+    return scale

@@ -7,6 +7,7 @@ import json
 
 from qtre.calendar import formation_sessions
 from qtre.signals import momentum_12_2
+from qtre.signals.strategy import exposure_scale
 from qtre.universe import listed_members
 
 from . import (F1Config, _Book, _affordable_fill, _quote, _resolve_strategy, _tag_strategy,
@@ -170,7 +171,9 @@ def _extend(snapshot, first, second_decision_at, config, cycle_index, control_id
     else:
         portfolio_reason = "no_eligible" if control_id == "equal_weight" else "fewer_than_five_eligible"
         selected = []
-    weight = min(Decimal(1) / len(selected), config.max_name_weight) if selected else Decimal(0)
+    scale = (exposure_scale(strategy, snapshot, decision_at=second_decision_at,
+                            formation_session=day, selected=tuple(selected)) if selected else Decimal(1))
+    weight = min(scale / len(selected), config.max_name_weight) if selected else Decimal(0)
     eligible = {s.instrument_id: s for s in selected}
     bars = snapshot.available("bars", second_decision_at)
     formation_bars = {bar["instrument_id"]: bar for bar in bars if bar["session"] == day}
