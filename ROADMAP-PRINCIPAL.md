@@ -106,13 +106,13 @@ nenhum item demonstra desempenho B3.
 ## Semana 6 — Robustez e múltiplos testes
 
 - [x] Custos 1x a 3x+ para achar onde a estratégia deixa de sobreviver (nove cenários, sintético)
-- [~] Registro de tentativas — exigido pelo protocolo; falta um registro agregado (N) alimentando o DSR
-- [ ] Mapa de sensibilidade de parâmetros (região vs. ponto isolado)
-- [ ] Deflated Sharpe Ratio com N contado
-- [ ] Incerteza com método adequado à dependência temporal (ex.: bootstrap em blocos) e limites declarados
+- [x] Registro agregado de tentativas (N) alimentando o DSR — `AttemptRegistry` em `src/qtre/validation/robustness.py`; ainda não ligado a `tools/qtre_experiment.py`
+- [x] Mapa de sensibilidade de parâmetros (região vs. ponto isolado) — `sensitivity_map`, oráculos manuais; grade real depende de dados
+- [x] Deflated Sharpe Ratio com N contado — `deflated_sharpe_ratio`; fórmulas ainda não conferidas contra os artigos originais (`docs/robustez-f2-v1.md`)
+- [x] Incerteza por bootstrap de blocos móveis, com bloco/semente/limites declarados — `block_bootstrap_ci`
 - [ ] Estratégia de volatilidade EWMA (vol targeting) — aprovação de escopo
 - [ ] GARCH — **cortar primeiro se atrasar**
-- [ ] Veredito explícito por estratégia (sobrevive / não sobrevive) apoiado em número
+- [~] Veredito explícito por estratégia — regra numérica em `strategy_verdict`; sintético fica limitado a `INCONCLUSIVO`, veredito real depende de dados B3
 
 **Pronto quando:** cada estratégia tem veredito numérico. **Sintético não estabelece significância.**
 
