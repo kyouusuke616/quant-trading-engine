@@ -27,6 +27,7 @@
   "source": "Fonte"
  },
  "chart": {
+  "open": "Abertura", "high": "Máxima", "low": "Mínima", "close": "Fechamento", "candles": "Candles", "line": "Linha",
   "hover": "Passe o mouse sobre o gráfico",
   "incomplete": "NAV_INCOMPLETO"
  },

@@ -41,3 +41,8 @@ Três linhas por semana: o que ficou pronto, o que quebrou, o que corta ou adia.
 - **Decidido:** critérios do veredito aprovados e pré-registrados (`docs/criterios-veredito-f6-v1.md`).
 - **Atualização:** EWMA aprovada e implementada (`signals/ewma.py`, `tests/test_f6_ewma.py`, pré-registro v1): ranking de baixa volatilidade pelo motor F1 + `EwmaVolTarget`: escala de exposição ligada ao motor (método opcional `exposure_scale`; padrão inalterado).
 - **Corta/adia:** GARCH cortado (decisão do usuário).
+## Semana 5 — Validação (09/12/2026)
+
+- **Pronto:** `walk_forward.py` (folds cronológicos com embargo e holdout reservado nunca lido, seleção só no treino com desempate determinístico, curva OOS única, `attempts` para N futuro, comparação IS vs. OOS); oráculo manual em `tests/test_f3_walk_forward.py`; `make core-test` → 186 testes OK.
+- **Pendente:** treino/validação/teste final em dados reais auditados e curva OOS por estratégia — bloqueado por F3; `make check` não rodado (sem ruff/.venv); módulo ainda não ligado ao motor F1 nem ao `comparative_report`.
+- **Corta/adia:** sem inferência (bootstrap, DSR) — fica na semana 6; resultado só mecânica, sem significância.
