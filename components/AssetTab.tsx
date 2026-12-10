@@ -10,6 +10,7 @@ import { compact, nf, pct, serverText, tone } from "@/lib/format";
 import { Segmented } from "./Segmented";
 import { parseRange, parseRecent, RANGES, setQueryParam, type Range } from "@/lib/urlstate";
 
+const RETURN_KEYS = ["1M", "3M", "YTD", "1Y", "3Y", "5Y"] as const;
 const MONTHS: Record<string, number> = { "1M": 1, "3M": 3, "6M": 6, "1Y": 12, "3Y": 36, "5Y": 60 };
 
 export function AssetTab() {
@@ -172,17 +173,26 @@ export function AssetTab() {
           </Card>
           <div className="grid gap-3 md:grid-cols-2">
             <Card title={t("returns")}>
-              <div className="grid grid-cols-3 gap-2">
-                {["1M", "3M", "YTD", "1Y", "3Y", "5Y"].map((k) => {
+              <p className="mb-2 text-xs text-mut">
+                {t("returnsAsOf", { date: data.last_date })} · {t("returnsKind")}
+              </p>
+              <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                {RETURN_KEYS.map((k) => {
                   const v = data.returns[k] ?? null;
+                  const name = t(`period.${k}`);
                   return (
-                    <div key={k} className="rounded-md bg-tile p-2.5 text-center">
-                      <b className={`block ${v == null ? "" : tone(v)}`}>{pct(locale, v)}</b>
-                      <span className="text-xs text-mut">{k}</span>
-                    </div>
+                    <li
+                      key={k}
+                      className="rounded-md bg-tile p-2.5 text-center"
+                      aria-label={`${name}: ${v == null ? t("returnsNA") : pct(locale, v)}`}
+                      title={v == null ? t("returnsNAWhy") : undefined}
+                    >
+                      <b className={`num block ${v == null ? "text-mut" : tone(v)}`}>{pct(locale, v)}</b>
+                      <span className="text-xs text-fg/70">{name}</span>
+                    </li>
                   );
                 })}
-              </div>
+              </ul>
             </Card>
             <Card title={t("signals")}>
               <Gauge signal={data.signal} />

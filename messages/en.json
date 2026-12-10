@@ -24,7 +24,19 @@
   "bull": "bullish",
   "bear": "bearish",
   "inPeriod": "over the period",
-  "source": "Source"
+  "source": "Source",
+  "returnsAsOf": "As of {date}",
+  "returnsKind": "cumulative return, not adjusted for dividends",
+  "returnsNA": "unavailable",
+  "returnsNAWhy": "Not enough history for this period.",
+  "period": {
+   "1M": "1M",
+   "3M": "3M",
+   "YTD": "YTD",
+   "1Y": "1Y",
+   "3Y": "3Y",
+   "5Y": "5Y"
+  }
  },
  "chart": {
   "open": "Open",

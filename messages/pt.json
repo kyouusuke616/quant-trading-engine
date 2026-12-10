@@ -24,7 +24,19 @@
   "bull": "alta",
   "bear": "baixa",
   "inPeriod": "no período",
-  "source": "Fonte"
+  "source": "Fonte",
+  "returnsAsOf": "Atualizado em {date}",
+  "returnsKind": "retorno acumulado, sem ajuste de proventos",
+  "returnsNA": "indisponível",
+  "returnsNAWhy": "Histórico insuficiente para este período.",
+  "period": {
+   "1M": "1M",
+   "3M": "3M",
+   "YTD": "No ano",
+   "1Y": "1A",
+   "3Y": "3A",
+   "5Y": "5A"
+  }
  },
  "chart": {
   "open": "Abertura",
