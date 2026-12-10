@@ -97,21 +97,21 @@ nenhum item demonstra desempenho B3.
 - [x] Preparação ML: divisões temporais sintéticas com purga e testes de vazamento (`protocolo-ml-v1.md`, `test_ml_examples.py`)
 - [~] Walk-forward e inferência — método previsto; 4 ciclos sintéticos não permitem separação temporal útil
 - [ ] Separação treino/validação/teste final em dados reais auditados (janela final reservada)
-- [ ] Walk-forward: parâmetros na janela de treino, aplicados na seguinte, curva OOS única por estratégia
-- [ ] Comparação in-sample vs. out-of-sample documentada
+- [~] Walk-forward: mecânica implementada (`src/qtre/validation/walk_forward.py`: folds com embargo, holdout nunca lido, seleção só no treino, curva OOS costurada, tentativas contadas; `tests/test_f3_walk_forward.py`). Falta rodar por estratégia sobre retornos reais
+- [~] Comparação in-sample vs. out-of-sample: calculada pelo módulo (média IS, média OOS, diferença); documentação do resultado depende de dados reais
 
 **Pronto quando:** existe uma curva out-of-sample por estratégia e a diferença para o in-sample está documentada. **Bloqueado por dados (F3).**
 
 ## Semana 6 — Robustez e múltiplos testes
 
 - [x] Custos 1x a 3x+ para achar onde a estratégia deixa de sobreviver (nove cenários, sintético)
-- [~] Registro de tentativas — exigido pelo protocolo; falta um registro agregado (N) alimentando o DSR
-- [ ] Mapa de sensibilidade de parâmetros (região vs. ponto isolado)
-- [ ] Deflated Sharpe Ratio com N contado
-- [ ] Incerteza com método adequado à dependência temporal (ex.: bootstrap em blocos) e limites declarados
-- [ ] Estratégia de volatilidade EWMA (vol targeting) — aprovação de escopo
-- [ ] GARCH — **cortar primeiro se atrasar**
-- [ ] Veredito explícito por estratégia (sobrevive / não sobrevive) apoiado em número
+- [x] Registro de tentativas agregado (N) alimentando o DSR (`AttemptRegistry`, `src/qtre/validation/selection.py`)
+- [x] Mapa de sensibilidade de parâmetros: REGION / ISOLATED / FAIL (`sensitivity_map`); falta rodar em grade real
+- [x] Deflated Sharpe Ratio com N contado (`src/qtre/validation/inference.py`, oráculo manual); falta aplicar a retornos reais
+- [x] Bootstrap circular em blocos com seed (`block_bootstrap_ci`); limites: dependência fraca, amostra curta não é corrigida
+- [x] Estratégia EWMA de baixa volatilidade + `vol_target_exposure` (escopo aprovado 10/12/2026; `src/qtre/signals/ewma.py`, `docs/preregistro-volatilidade-ewma-v1.md`); `EwmaVolTarget` liga a escala de exposição ao motor via método opcional `exposure_scale` (aprovado 10/12/2026)
+- [x] GARCH — **cortado** por decisão do usuário (10/12/2026)
+- [~] Veredito numérico (`verdict`): critérios aprovados e pré-registrados (`docs/criterios-veredito-f6-v1.md`); falta aplicar a dados reais; no sintético devolve sempre `INCONCLUSIVO_SINTETICO`
 
 **Pronto quando:** cada estratégia tem veredito numérico. **Sintético não estabelece significância.**
 

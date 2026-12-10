@@ -6,7 +6,7 @@ export type Ticker = {
   symbol: string; name: string; exchange: string | null; currency: string; last_date: string;
   price: number; change: number; change_pct: number; volume: number; volume_avg_30d: number;
   high_52w: number; low_52w: number; returns: Record<string, number | null>; signal: Signal;
-  series: [string, number][]; fundamentals: Fundamentals | null; source: string; disclaimer: string;
+  series: [string, number][]; candles: [string, number, number, number, number, number][]; fundamentals: Fundamentals | null; source: string; disclaimer: string;
 };
 export type FixturesMeta = {
   fixtures: { id: string; snapshot_hash: string; decisions: string[] }[];

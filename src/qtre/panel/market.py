@@ -77,6 +77,27 @@ def parse_chart(payload: dict) -> tuple[dict, list[tuple[date, float, float]]]:
     return meta, rows
 
 
+def parse_candles(payload: dict) -> list[list]:
+    """[[data, abertura, máxima, mínima, fechamento, volume]]. Dias com qualquer
+    campo OHLC ausente ou não finito são descartados, nunca preenchidos."""
+    try:
+        result = payload["chart"]["result"][0]
+        stamps = result["timestamp"]
+        quote = result["indicators"]["quote"][0]
+        offset = timezone(timedelta(seconds=result["meta"].get("gmtoffset", 0)))
+        columns = [quote[k] for k in ("open", "high", "low", "close")]
+    except (KeyError, IndexError, TypeError):
+        return []
+    vols = quote.get("volume") or [0] * len(stamps)
+    out = []
+    for ts, o, h, l, c, v in zip(stamps, *columns, vols):
+        vals = (o, h, l, c)
+        if any(x is None or not math.isfinite(x) for x in vals) or h < max(o, c, l) or l > min(o, c, h):
+            continue
+        out.append([datetime.fromtimestamp(ts, offset).date().isoformat(), float(o), float(h), float(l), float(c), float(v or 0)])
+    return out
+
+
 def period_return(rows: list, target: date) -> float | None:
     """Retorno do último fechamento em ou antes de ``target`` até o último
     fechamento. None se a série começa depois (sem extrapolar)."""
@@ -165,8 +186,9 @@ def build_panel(symbol: str, payload: dict) -> dict:
         "returns": returns(rows),
         "signal": technical_signal(closes),
         "series": [[d.isoformat(), c] for d, c, _ in rows],
+        "candles": parse_candles(payload),
         "fundamentals": load_fundamentals(symbol),
-        "source": "Yahoo Finance (não oficial); fechamentos diários, sem ajuste de proventos",
+        "source": "Yahoo Finance (não oficial); candles diários OHLC, sem ajuste de proventos",
         "disclaimer": "Informativo. Não alimenta o motor nem valida desempenho na B3.",
     }
 

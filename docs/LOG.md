@@ -8,6 +8,12 @@ Três linhas por semana: o que ficou pronto, o que quebrou, o que corta ou adia.
 - **Quebrou/pendente:** CI verde na linha integrada exige novo run hospedado (sem push/commit nesta entrega); download real de preços segue bloqueado pelo gate de fonte B3.
 - **Corta/adia:** formato de persistência = CSV (core sem dependências); parquet só fora do core, se justificado.
 
+## Semana 2 — Motor de backtest (reconstruído do roadmap)
+
+- **Pronto:** motor F1 sintético em Decimal (quatro decisões mensais, ordens, fills, eventos, livro, NAV) com replay independente; testes de look-ahead em `tests/test_f2_lookahead.py` (prefixo, dados futuros corrompidos e "bola de cristal"); fixture com vazamento rejeitada pela auditoria (`docs/auditoria-f2-v1.md`).
+- **Quebrou/pendente:** nada registrado na época; esta seção foi escrita depois, a partir do roadmap, sem data nem contagem de testes originais.
+- **Corta/adia:** `run_backtest` vetorizado de um ativo foi substituído pelo motor mensal em Decimal.
+
 ## Semana 3 — Custos e métricas (09/12/2026)
 
 - **Pronto:** `metrics.py` (retorno, drawdown e duração, vol., Sharpe, CAGR, giro) e `charts.py` (SVG), com oráculos manuais em `tests/test_f3_metrics.py`; `make core-test` → 159 testes OK.
@@ -22,8 +28,21 @@ Três linhas por semana: o que ficou pronto, o que quebrou, o que corta ou adia.
 - **Corta/adia:** sem ajuste por ações corporativas no z-score v1.
 - **Atualização:** estratégias ligadas ao motor F1 (`strategy=`; default inalterado, `run_id` idêntico); reversão na fixture: 0 ordens, só mecânica validada; `tests/test_f2_strategy_engine.py`.
 
-## Semana 7 — Relatório (10/12/2026)
+## Semana 5 — Validação (reconstruído do roadmap)
 
-- **Pronto:** `report/REPORT.md` (pergunta, dados, metodologia, resultados, limitações, conclusões negativas) e 3 figuras SVG (`make report`); sem recálculo, lê só os artefatos F2 persistidos.
-- **Quebrou/pendente:** nenhum veredito por estratégia (semana 6 aberta: DSR, bootstrap em blocos, mapa de sensibilidade); momentum == equal_weight na fixture; `make check` não rodado (sem `.venv`).
-- **Corta/adia:** sem intervalos de confiança nem Sharpe (4 decisões); relatório com dados reais depende de F3.
+- **Pronto:** protocolo de pesquisa v1 (cortes cronológicos, tentativas e baseline; `docs/protocolo-pesquisa-f2-v1.md`) e preparação de ML com divisões temporais sintéticas, purga e testes de vazamento (`docs/protocolo-ml-v1.md`, `tests/test_ml_examples.py`).
+- **Quebrou/pendente:** walk-forward, separação treino/validação/teste final e curva out-of-sample dependem de dados reais auditados (F3 bloqueado); 4 ciclos sintéticos não permitem separação temporal útil.
+- **Corta/adia:** comparação in-sample vs. out-of-sample adiada até haver dados reais. Seção escrita depois, a partir do roadmap, sem data original.
+
+## Semana 6 — Robustez e múltiplos testes (10/12/2026)
+
+- **Pronto:** `inference.py` (DSR com N contado, bootstrap circular em blocos com seed) e `selection.py` (registro de tentativas com hash, mapa de sensibilidade, veredito numérico); `tests/test_f6_robustness.py` com oráculos manuais; `make core-test` → 199 testes OK.
+- **Pendente:** nada foi aplicado a retornos reais (F3 bloqueado); `make check` não rodado (sem `.venv`); custos 1x–3x já existiam e não foram integrados ao veredito.
+- **Decidido:** critérios do veredito aprovados e pré-registrados (`docs/criterios-veredito-f6-v1.md`).
+- **Atualização:** EWMA aprovada e implementada (`signals/ewma.py`, `tests/test_f6_ewma.py`, pré-registro v1): ranking de baixa volatilidade pelo motor F1 + `EwmaVolTarget`: escala de exposição ligada ao motor (método opcional `exposure_scale`; padrão inalterado).
+- **Corta/adia:** GARCH cortado (decisão do usuário).
+## Semana 5 — Validação (09/12/2026)
+
+- **Pronto:** `walk_forward.py` (folds cronológicos com embargo e holdout reservado nunca lido, seleção só no treino com desempate determinístico, curva OOS única, `attempts` para N futuro, comparação IS vs. OOS); oráculo manual em `tests/test_f3_walk_forward.py`; `make core-test` → 186 testes OK.
+- **Pendente:** treino/validação/teste final em dados reais auditados e curva OOS por estratégia — bloqueado por F3; `make check` não rodado (sem ruff/.venv); módulo ainda não ligado ao motor F1 nem ao `comparative_report`.
+- **Corta/adia:** sem inferência (bootstrap, DSR) — fica na semana 6; resultado só mecânica, sem significância.

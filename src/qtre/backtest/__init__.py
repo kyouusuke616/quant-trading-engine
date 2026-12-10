@@ -11,7 +11,7 @@ import platform
 from qtre.calendar import formation_sessions
 from qtre.data.snapshot import Snapshot
 from qtre.signals import momentum_12_2
-from qtre.signals.strategy import DEFAULT_STRATEGY_ID, Strategy, strategy_manifest
+from qtre.signals.strategy import DEFAULT_STRATEGY_ID, Strategy, exposure_scale, strategy_manifest
 from qtre.universe import listed_members
 
 
@@ -84,7 +84,8 @@ def _affordable_fill(opening, maximum, cash, config):
     return low * config.lot
 
 
-def _plan_orders(snapshot, signals, decision_at, sessions, config, *, equal_weight=False):
+def _plan_orders(snapshot, signals, decision_at, sessions, config, *, equal_weight=False,
+                 strategy=None, formation_session=None):
     selected = sorted((s for s in signals if s.eligible),
                       key=(lambda s: s.instrument_id) if equal_weight else
                       (lambda s: (-s.score, s.instrument_id)))
@@ -92,7 +93,9 @@ def _plan_orders(snapshot, signals, decision_at, sessions, config, *, equal_weig
         selected = selected[:10]
     if not selected or (not equal_weight and len(selected) < 5):
         return (), "no_eligible" if equal_weight else "fewer_than_five_eligible"
-    weight = min(Decimal(1) / len(selected), config.max_name_weight)
+    scale = exposure_scale(strategy, snapshot, decision_at=decision_at,
+                           formation_session=formation_session, selected=tuple(selected))
+    weight = min(scale / len(selected), config.max_name_weight)
     reserve = (1 + (config.half_spread_bps + config.slippage_bps + config.fees_bps) / 10000
                + config.opening_reserve)
     bars = snapshot.available("bars", decision_at)
@@ -225,7 +228,8 @@ def _run(snapshot, decision_at, config, formation_session, control_id, strategy)
         snapshot.check_as_of(instant(session["close_at"]) + timedelta(minutes=config.mark_delay_minutes))
     orders, portfolio_reason = (((), "cash_control") if control_id == "cash" else
                                 _plan_orders(snapshot, signals, decision_at, sessions, config,
-                                             equal_weight=control_id == "equal_weight"))
+                                             equal_weight=control_id == "equal_weight",
+                                             strategy=strategy, formation_session=formation))
     states = {o["order_id"]: dict(order_id=o["order_id"], instrument_id=o["instrument_id"],
                                   remaining=o["quantity"], filled=0, status="PENDING", reason="awaiting_open") for o in orders}
     book = _Book(config.initial_cash)
