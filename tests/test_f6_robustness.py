@@ -33,6 +33,13 @@ class InferenceTests(unittest.TestCase):
         self.assertGreater(many, few)
         self.assertEqual(expected_max_sharpe([0.3]), 0.0)
 
+    def test_expected_max_sharpe_ten_trials_covers_both_terms(self):
+        # Ten trial Sharpes alternating 0 and 1: mean 0.5, sample var = 2.5/9, sd = 0.527046.
+        # Hand values: Phi^-1(0.9) = 1.281552; Phi^-1(1 - 1/(10e)) = Phi^-1(0.963212) ~ 1.7893.
+        # SR0 = sd * ((1-g)*1.281552 + g*1.7893) = 0.527046 * 1.57464 ~ 0.8299.
+        # With N=2 the (1-g) term is zero, so only N>2 exercises it.
+        self.assertAlmostEqual(expected_max_sharpe([0.0, 1.0] * 5), 0.8299, delta=0.002)
+
     def test_more_trials_never_raise_dsr(self):
         base = deflated_sharpe_ratio(0.2, 252, 0.0, 3.0, [0.2])["dsr"]
         deflated = deflated_sharpe_ratio(0.2, 252, 0.0, 3.0, [0.2, 0.0, -0.1, 0.05, 0.1])["dsr"]
@@ -95,6 +102,8 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(verdict("s", synthetic=True, **good)["verdict"], "INCONCLUSIVO_SINTETICO")
         bad = verdict("s", synthetic=False, **{**good, "dsr": 0.5})
         self.assertEqual((bad["verdict"], bad["failed"]), ("NAO_SOBREVIVE", ["dsr"]))
+        edge = verdict("s", synthetic=False, **{**good, "ci_low": 0.0})  # strict: ci_low > 0
+        self.assertEqual((edge["verdict"], edge["failed"]), ("NAO_SOBREVIVE", ["ci_low"]))
         gap = verdict("s", synthetic=False, **{**good, "ci_low": None})
         self.assertEqual((gap["verdict"], gap["missing"]), ("INCONCLUSIVO", ["ci_low"]))
 

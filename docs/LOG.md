@@ -28,6 +28,13 @@ Três linhas por semana: o que ficou pronto, o que quebrou, o que corta ou adia.
 - **Corta/adia:** sem ajuste por ações corporativas no z-score v1.
 - **Atualização:** estratégias ligadas ao motor F1 (`strategy=`; default inalterado, `run_id` idêntico); reversão na fixture: 0 ordens, só mecânica validada; `tests/test_f2_strategy_engine.py`.
 
+## Item 3 — pendências independentes de dados (10/12/2026)
+
+- **Pronto:** CI hospedado de `main` @ `185daaa` verde; localmente `make check` → 198 testes e `make core-test` → 181 OK; contrato E1a da trilha de decisão (`docs/contrato-trilha-decisao-v1.md`), só documento, sem testes.
+- **Pendente:** E1b (captura em `src/qtre/backtest/`, replay e contraprovas); semanas 7–8 do LOG não registradas; relatório e README finais.
+- **Corta/adia:** EWMA/GARCH ficaram para a decisão do usuário; na `main` a EWMA foi aprovada e implementada e o GARCH foi cortado (ver Semana 6).
+- **Reconciliação:** minha versão paralela da Semana 6 (`robustness.py`) foi removida em favor da implementação da `main` (`inference.py`/`selection.py`, critérios pré-registrados em `docs/criterios-veredito-f6-v1.md`).
+
 ## Semana 5 — Validação (reconstruído do roadmap)
 
 - **Pronto:** protocolo de pesquisa v1 (cortes cronológicos, tentativas e baseline; `docs/protocolo-pesquisa-f2-v1.md`) e preparação de ML com divisões temporais sintéticas, purga e testes de vazamento (`docs/protocolo-ml-v1.md`, `tests/test_ml_examples.py`).
@@ -41,6 +48,7 @@ Três linhas por semana: o que ficou pronto, o que quebrou, o que corta ou adia.
 - **Decidido:** critérios do veredito aprovados e pré-registrados (`docs/criterios-veredito-f6-v1.md`).
 - **Atualização:** EWMA aprovada e implementada (`signals/ewma.py`, `tests/test_f6_ewma.py`, pré-registro v1): ranking de baixa volatilidade pelo motor F1 + `EwmaVolTarget`: escala de exposição ligada ao motor (método opcional `exposure_scale`; padrão inalterado).
 - **Corta/adia:** GARCH cortado (decisão do usuário).
+
 ## Semana 5 — Validação (09/12/2026)
 
 - **Pronto:** `walk_forward.py` (folds cronológicos com embargo e holdout reservado nunca lido, seleção só no treino com desempate determinístico, curva OOS única, `attempts` para N futuro, comparação IS vs. OOS); oráculo manual em `tests/test_f3_walk_forward.py`; `make core-test` → 186 testes OK.

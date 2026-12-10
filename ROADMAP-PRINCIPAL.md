@@ -47,7 +47,7 @@ nenhum item demonstra desempenho B3.
 - [x] Snapshot de dados versionado com manifesto e hashes (`src/qtre/data/snapshot.py`, `contrato-snapshot-v2.md`)
 - [x] Gerador de dados sintéticos sem rede (`examples/generate_*fixture*.py`)
 - [x] CI no GitHub Actions (`.github/workflows/quant-validation.yml`, Python 3.10 e 3.14)
-- [~] CI verde na linha integrada atual — último run hospedado verificado é de `93d8dd9`; push da branch dispara novo run, resultado a conferir
+- [x] CI verde na linha integrada atual — run `Quant validation` de `main` @ `185daaa` concluído com sucesso (verificado via `gh api` em 10/12/2026)
 - [~] Download de preços — só sondagem exploratória (`src/qtre/data/yfinance_probe.py`), fora do backtest causal; download real bloqueado pelo gate de fonte B3
 - [x] Pipeline de dados reproduzível com **data de coleta registrada** (`src/qtre/data/pipeline.py`; `collected_at` no manifesto)
 - [x] `make data`: gera e valida (sem NaN/vazio, datas ordenadas, sem duplicatas, hashes) — `tools/qtre_data.py`, `tests/test_data_pipeline.py`; `make data` → `DATA OK: 6 bars`; `make check` → 162 testes; `make core-test` → 145 testes (09/12/2026)
@@ -98,21 +98,21 @@ nenhum item demonstra desempenho B3.
 - [x] Preparação ML: divisões temporais sintéticas com purga e testes de vazamento (`protocolo-ml-v1.md`, `test_ml_examples.py`)
 - [~] Walk-forward e inferência — método previsto; 4 ciclos sintéticos não permitem separação temporal útil
 - [ ] Separação treino/validação/teste final em dados reais auditados (janela final reservada)
-- [ ] Walk-forward: parâmetros na janela de treino, aplicados na seguinte, curva OOS única por estratégia
-- [ ] Comparação in-sample vs. out-of-sample documentada
+- [~] Walk-forward: mecânica pronta (`src/qtre/validation/walk_forward.py`, `tests/test_f3_walk_forward.py`, só sintético); curva OOS por estratégia exige dados reais
+- [~] Comparação in-sample vs. out-of-sample: função no `walk_forward.py`; documentação com dados reais pendente
 
 **Pronto quando:** existe uma curva out-of-sample por estratégia e a diferença para o in-sample está documentada. **Bloqueado por dados (F3).**
 
 ## Semana 6 — Robustez e múltiplos testes
 
 - [x] Custos 1x a 3x+ para achar onde a estratégia deixa de sobreviver (nove cenários, sintético)
-- [~] Registro de tentativas — exigido pelo protocolo; falta um registro agregado (N) alimentando o DSR
-- [ ] Mapa de sensibilidade de parâmetros (região vs. ponto isolado)
-- [ ] Deflated Sharpe Ratio com N contado
-- [ ] Incerteza com método adequado à dependência temporal (ex.: bootstrap em blocos) e limites declarados
-- [ ] Estratégia de volatilidade EWMA (vol targeting) — aprovação de escopo
-- [ ] GARCH — **cortar primeiro se atrasar**
-- [ ] Veredito explícito por estratégia (sobrevive / não sobrevive) apoiado em número
+- [x] Registro agregado de tentativas (N) alimentando o DSR — `AttemptRegistry` em `src/qtre/validation/selection.py` (hash do registro); ainda não ligado a `tools/qtre_experiment.py`
+- [x] Mapa de sensibilidade de parâmetros (região vs. ponto isolado) — `sensitivity_map` (`selection.py`), oráculos manuais; grade real depende de dados
+- [x] Deflated Sharpe Ratio com N contado — `deflated_sharpe_ratio` (`inference.py`); fórmulas ainda não conferidas contra as páginas originais dos artigos
+- [x] Incerteza por bootstrap circular em blocos, com bloco/semente declarados — `block_bootstrap_ci` (`inference.py`)
+- [x] Estratégia de volatilidade EWMA (vol targeting) — escopo aprovado; `src/qtre/signals/ewma.py`, `tests/test_f6_ewma.py`, `docs/preregistro-volatilidade-ewma-v1.md` (só mecânica sintética)
+- [-] GARCH — cortado por decisão do usuário (registrado em `docs/LOG.md`)
+- [~] Veredito explícito por estratégia — regra numérica pré-registrada (`selection.verdict`, `docs/criterios-veredito-f6-v1.md`); sintético fica `INCONCLUSIVO_SINTETICO`, veredito real depende de dados B3
 
 **Pronto quando:** cada estratégia tem veredito numérico. **Sintético não estabelece significância.**
 
@@ -154,7 +154,7 @@ nenhum item demonstra desempenho B3.
 **Auditabilidade (plano v1 — `plano-integracao-lacunas-qtre-v1.md`)**
 
 - [x] Plano e revisões publicados (`docs/reviews/`)
-- [ ] E1 — trilha de decisão (pode começar no sintético)
+- [~] E1 — trilha de decisão: contrato E1a escrito (`docs/contrato-trilha-decisao-v1.md`, sem testes); falta E1b (captura, replay e contraprovas)
 - [ ] E2 — gate de qualidade da fonte (acompanha F3)
 - [ ] E3 — impacto de revisões (depende de versões de fonte)
 - [ ] E4 — proteção da janela final (antes de abrir o teste final)
