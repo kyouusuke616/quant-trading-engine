@@ -37,9 +37,11 @@ class ApiTests(unittest.TestCase):
     def test_fundamentals_off_by_default(self):
         from qtre.panel import market
         orig = market.get_panel
-        api.get_panel = lambda s: {"fundamentals": {"x": 1}}
+        api.get_panel = lambda s: {"fundamentals": {"origin": "manual", "x": 1}}
         try:
             self.assertIsNone(api.ticker("BPAC11")[1]["fundamentals"])
+            api.get_panel = lambda s: {"fundamentals": {"origin": "brapi", "x": 1}}
+            self.assertIsNotNone(api.ticker("PETR4")[1]["fundamentals"])
         finally:
             api.get_panel = orig
 

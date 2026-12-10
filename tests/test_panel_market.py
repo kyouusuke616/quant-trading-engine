@@ -48,7 +48,7 @@ class PanelTests(unittest.TestCase):
     def test_build_panel_uses_fetcher_and_fundamentals(self):
         market._cache.clear()
         closes = [50 + i * 0.1 for i in range(300)]
-        panel = market.get_panel("bpac11", fetcher=lambda s: payload(closes))
+        panel = market.get_panel("bpac11", fetcher=lambda s: payload(closes), fundamentals_fetcher=lambda s: {})
         self.assertEqual(panel["symbol"], "BPAC11")
         self.assertIsNotNone(panel["fundamentals"])
         self.assertAlmostEqual(panel["price"], closes[-1])

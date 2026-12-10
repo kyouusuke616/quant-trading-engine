@@ -20,7 +20,7 @@
   "hi52": "52-wk high",
   "lo52": "52-wk low",
   "fund": "Fundamental indicators",
-  "noFund": "Fundamentals are disabled or not registered for this ticker.",
+  "noFund": "Fundamentals are unavailable for this ticker right now (source down or ticker not covered).",
   "bull": "bullish",
   "bear": "bearish",
   "inPeriod": "over the period",

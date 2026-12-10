@@ -164,7 +164,8 @@ def technical_signal(closes: list[float]) -> dict:
     return {"score": score, "label": label, "votes": votes, "rsi14": r}
 
 
-def build_panel(symbol: str, payload: dict) -> dict:
+def build_panel(symbol: str, payload: dict,
+                fundamentals_fetcher: Callable | None = None) -> dict:
     meta, rows = parse_chart(payload)
     closes = [c for _, c, _ in rows]
     prev = closes[-2]
@@ -187,22 +188,32 @@ def build_panel(symbol: str, payload: dict) -> dict:
         "signal": technical_signal(closes),
         "series": [[d.isoformat(), c] for d, c, _ in rows],
         "candles": parse_candles(payload),
-        "fundamentals": load_fundamentals(symbol),
+        "fundamentals": resolve_fundamentals(symbol, fundamentals_fetcher),
         "source": "Yahoo Finance (não oficial); candles diários OHLC, sem ajuste de proventos",
         "disclaimer": "Informativo. Não alimenta o motor nem valida desempenho na B3.",
     }
 
 
 def load_fundamentals(symbol: str) -> dict | None:
+    """Transcrição manual local (fallback); marcada com origin="manual"."""
     path = DATA_DIR / f"{symbol}.json"
-    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
+    if not path.is_file():
+        return None
+    return {**json.loads(path.read_text(encoding="utf-8")), "origin": "manual"}
 
 
-def get_panel(raw_symbol: str, fetcher: Callable = fetch_chart) -> dict:
+def resolve_fundamentals(symbol: str, fetcher: Callable | None = None) -> dict | None:
+    """brapi primeiro; se indisponível ou sem dados, o arquivo manual (se houver)."""
+    from qtre.panel.fundamentals import fetch_brapi, get_fundamentals
+    return get_fundamentals(symbol, fetcher or fetch_brapi) or load_fundamentals(symbol)
+
+
+def get_panel(raw_symbol: str, fetcher: Callable = fetch_chart,
+              fundamentals_fetcher: Callable | None = None) -> dict:
     symbol = normalize_symbol(raw_symbol)
     hit = _cache.get(symbol)
     if hit and time.monotonic() - hit[0] < CACHE_SECONDS:
         return hit[1]
-    panel = build_panel(symbol, fetcher(symbol))
+    panel = build_panel(symbol, fetcher(symbol), fundamentals_fetcher)
     _cache[symbol] = (time.monotonic(), panel)
     return panel
