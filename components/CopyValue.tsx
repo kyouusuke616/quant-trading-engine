@@ -17,7 +17,7 @@ export function CopyValue({ value, head = 16 }: { value: string; head?: number }
   }
   return (
     <span className="inline-flex items-center gap-1.5">
-      <code title={value} className="text-[13px]">
+      <code title={value} className="text-sm">
         {value.length > head ? value.slice(0, head) + "…" : value}
       </code>
       <button

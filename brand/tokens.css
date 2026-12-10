@@ -25,8 +25,8 @@
   --q-accent-on-paper: #1f6fb2;
 
   /* tipografia */
-  --q-font-sans: "Inter", "IBM Plex Sans", "Segoe UI", Arial, sans-serif;
-  --q-font-mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --q-font-sans: var(--font-inter, "Inter"), "IBM Plex Sans", "Segoe UI", Arial, sans-serif;
+  --q-font-mono: var(--font-jbmono, "JetBrains Mono"), "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   --q-weight-regular: 400;
   --q-weight-medium: 500;
   --q-tracking-wordmark: 0.42em;

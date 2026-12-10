@@ -19,7 +19,7 @@ function Fold({ title, count, children }: { title: string; count: number; childr
   return (
     <Card>
       <details>
-        <summary className="cursor-pointer text-[15px] font-semibold">
+        <summary className="cursor-pointer text-base font-medium">
           {title} <span className="text-sm font-normal text-mut">({count})</span>
         </summary>
         <div className="mt-2.5">{children}</div>
@@ -36,7 +36,10 @@ function Table({ rows, cols }: { rows: Row[]; cols: string[] }) {
         <thead>
           <tr>
             {cols.map((c) => (
-              <th key={c} className="whitespace-nowrap border-b border-line px-2 py-1 text-left font-medium text-mut">
+              <th
+                key={c}
+                className="whitespace-nowrap border-b border-line px-2 py-1 text-left font-medium text-mut label"
+              >
                 {c}
               </th>
             ))}
@@ -46,7 +49,7 @@ function Table({ rows, cols }: { rows: Row[]; cols: string[] }) {
           {rows.map((r, i) => (
             <tr key={i}>
               {cols.map((c) => (
-                <td key={c} className="whitespace-nowrap border-b border-line px-2 py-1">
+                <td key={c} className="num whitespace-nowrap border-b border-line px-2 py-1">
                   {r[c] == null ? "—" : String(r[c])}
                 </td>
               ))}
@@ -128,14 +131,14 @@ export function SimTab({ active = true }: { active?: boolean }) {
   const sum = useMemo(() => (res ? navSummary(res.nav) : null), [res]);
   const fmt = useMemo(() => (v: number) => nf(locale, 2).format(v), [locale]);
   const input = "rounded-md border border-ctl bg-bg p-2 text-sm text-fg";
-  const label = "flex flex-col gap-1 text-[13px] text-mut";
+  const label = "flex flex-col gap-1 text-sm text-mut";
 
   return (
     <div>
       <Card title={t("title")}>
         <form onSubmit={run} noValidate className="flex flex-col gap-4">
           <fieldset className="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-2.5">
-            <legend className="mb-2 text-sm font-semibold">{t("g_run")}</legend>
+            <legend className="mb-2 text-sm font-medium">{t("g_run")}</legend>
             <label className={label}>
               {t("fixture")}
               <select className={input} value={fixture} onChange={(e) => setFixture(e.target.value)}>
@@ -179,7 +182,7 @@ export function SimTab({ active = true }: { active?: boolean }) {
           {meta &&
             GROUPS.map((g) => (
               <fieldset key={g.id} className="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-2.5">
-                <legend className="mb-2 text-sm font-semibold">{t("g_" + g.id)}</legend>
+                <legend className="mb-2 text-sm font-medium">{t("g_" + g.id)}</legend>
                 {g.fields.map((k) => {
                   const e = touched[k] ? errors[k] : null,
                     hid = `sim-${k}-hint`;
@@ -213,7 +216,7 @@ export function SimTab({ active = true }: { active?: boolean }) {
             >
               {busy ? t("running") : t("run")}
             </button>
-            <span role="status" className="text-[13px] text-mut">
+            <span role="status" className="text-sm text-mut">
               {!active || !meta ? (err ? "" : t("loading")) : invalid ? t("fixErrors") : ""}
             </span>
           </div>
@@ -227,11 +230,11 @@ export function SimTab({ active = true }: { active?: boolean }) {
           <Card title={t("summary")}>
             <div className="grid grid-cols-2 gap-2 md:grid-cols-4" data-testid="sim-summary">
               <div className="rounded-md bg-tile p-2.5 text-center">
-                <b className="block">{sum ? nf(locale, 2).format(sum.last) : "—"}</b>
+                <b className="num block">{sum ? nf(locale, 2).format(sum.last) : "—"}</b>
                 <span className="text-xs text-mut">{t("finalNav")}</span>
               </div>
               <div className="rounded-md bg-tile p-2.5 text-center">
-                <b className={`block ${sum ? tone(sum.ret) : ""}`}>
+                <b className={`num block ${sum ? tone(sum.ret) : ""}`}>
                   {sum ? (
                     <>
                       <span aria-hidden="true">{sum.ret > 0 ? "▲ " : sum.ret < 0 ? "▼ " : ""}</span>
@@ -244,19 +247,19 @@ export function SimTab({ active = true }: { active?: boolean }) {
                 <span className="text-xs text-mut">{t("periodReturn")}</span>
               </div>
               <div className="rounded-md bg-tile p-2.5 text-center">
-                <b className={`block ${res.replay.verified ? "text-up" : "text-dn"}`}>
+                <b className={`num block ${res.replay.verified ? "text-up" : "text-dn"}`}>
                   {res.replay.verified ? `✓ ${t("ok")}` : `✗ ${t("fail")}`}
                 </b>
                 <span className="text-xs text-mut">Replay</span>
               </div>
               <div className="rounded-md bg-tile p-2.5 text-center">
-                <b className={`block ${res.nav_incomplete ? "text-warn" : ""}`}>
+                <b className={`num block ${res.nav_incomplete ? "text-warn" : ""}`}>
                   {res.nav_incomplete}/{res.nav.length}
                 </b>
                 <span className="text-xs text-mut">NAV_INCOMPLETO</span>
               </div>
             </div>
-            <p className="mt-2 text-[13px] text-mut">{t("summaryNote")}</p>
+            <p className="mt-2 text-sm text-mut">{t("summaryNote")}</p>
           </Card>
           <Card title={t("nav")}>
             <Chart points={points} format={fmt} height={240} name={t(res.control)} compare={compare} />

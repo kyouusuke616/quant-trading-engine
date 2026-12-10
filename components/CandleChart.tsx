@@ -1,5 +1,5 @@
 "use client";
-import { Q } from "@/lib/theme";
+import { Q, canvasFont } from "@/lib/theme";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { indexFromX, stepIndex } from "@/lib/chart";
@@ -44,7 +44,7 @@ export function CandleChart({
     const priceH = H - 16 - H * VOL_H - 8;
     const X = (i: number) => 4 + (i + 0.5) * step;
     const Y = (v: number) => 8 + priceH - ((v - lo) / (hi - lo || 1)) * priceH;
-    g.font = `12px ${Q.font}`;
+    g.font = `12px ${canvasFont()}`;
     g.textAlign = "right";
     for (let k = 0; k < 5; k++) {
       const v = lo + ((hi - lo) * k) / 4,
@@ -92,6 +92,7 @@ export function CandleChart({
   useEffect(() => {
     draw();
     addEventListener("resize", draw);
+    void document.fonts?.ready.then(draw);
     return () => removeEventListener("resize", draw);
   }, [draw]);
 
@@ -132,7 +133,7 @@ export function CandleChart({
         onBlur={() => setHover(null)}
         data-testid="candle-chart"
       />
-      <div id={tipId} aria-live="polite" className="min-h-[18px] text-[13px] text-mut" data-testid="chart-tip">
+      <div id={tipId} aria-live="polite" className="min-h-[18px] text-sm text-mut" data-testid="chart-tip">
         {hc
           ? `${hc[0]} · ${t("open")} ${format(hc[1])} · ${t("high")} ${format(hc[2])} · ${t("low")} ${format(hc[3])} · ${t("close")} ${format(hc[4])}`
           : t("hover")}

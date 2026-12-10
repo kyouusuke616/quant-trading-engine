@@ -131,18 +131,18 @@ export function AssetTab() {
       {data && (
         <>
           <header>
-            <h1 className="mt-2 text-[22px]">
+            <h1 className="mt-2 text-lg">
               {data.symbol} <small className="text-sm font-normal text-mut">{data.name}</small>
             </h1>
-            <div className="text-[34px] font-semibold">
+            <div className="num text-xl font-medium">
               {fmt(data.price)} <span className="text-sm text-mut">{data.currency}</span>{" "}
-              <span className={`ml-2 text-lg ${tone(data.change)}`}>
+              <span className={`num ml-2 text-lg ${tone(data.change)}`}>
                 <span aria-hidden="true">{data.change > 0 ? "▲" : data.change < 0 ? "▼" : "■"} </span>
                 {data.change > 0 ? "+" : ""}
                 {fmt(data.change)} {pct(locale, data.change_pct)}
               </span>
             </div>
-            <p className="text-[13px] text-mut">
+            <p className="text-sm text-mut">
               {t("lastClose")}: {data.last_date} · {data.exchange}
             </p>
           </header>
@@ -177,7 +177,7 @@ export function AssetTab() {
                   const v = data.returns[k] ?? null;
                   return (
                     <div key={k} className="rounded-md bg-tile p-2.5 text-center">
-                      <b className={`block ${v == null ? "" : tone(v)}`}>{pct(locale, v)}</b>
+                      <b className={`num block ${v == null ? "" : tone(v)}`}>{pct(locale, v)}</b>
                       <span className="text-xs text-mut">{k}</span>
                     </div>
                   );
@@ -186,8 +186,8 @@ export function AssetTab() {
             </Card>
             <Card title={t("signals")}>
               <Gauge signal={data.signal} />
-              <p className="text-center text-xl font-semibold">{serverText(locale, data.signal.label)}</p>
-              <details className="mt-2 text-[13px]">
+              <p className="text-center text-lg font-medium">{serverText(locale, data.signal.label)}</p>
+              <details className="mt-2 text-sm">
                 <summary>{t("how")}</summary>
                 <ul>
                   {Object.entries(data.signal.votes).map(([k, x]) => (
@@ -230,7 +230,7 @@ export function AssetTab() {
                 <KV rows={data.fundamentals.groups[fundTab]?.items ?? []} />
               </>
             ) : (
-              <p className="text-[13px] text-mut">{t("noFund")}</p>
+              <p className="text-sm text-mut">{t("noFund")}</p>
             )}
           </Card>
         </>

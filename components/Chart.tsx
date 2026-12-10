@@ -1,5 +1,5 @@
 "use client";
-import { Q } from "@/lib/theme";
+import { Q, canvasFont } from "@/lib/theme";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { axisTicks, indexFromX, stepIndex } from "@/lib/chart";
@@ -50,7 +50,7 @@ export function Chart({
     const col = ys[ys.length - 1]! >= ys[0]! ? Q.pos : Q.neg;
     g.strokeStyle = Q.line;
     g.fillStyle = Q.text3;
-    g.font = `12px ${Q.font}`;
+    g.font = `12px ${canvasFont()}`;
     g.textAlign = "right";
     for (let k = 0; k < 4; k++) {
       const v = lo + ((hi - lo) * k) / 3,
@@ -105,7 +105,7 @@ export function Chart({
       g.setLineDash([]);
     });
     g.fillStyle = Q.text3;
-    g.font = `12px ${Q.font}`;
+    g.font = `12px ${canvasFont()}`;
     axisTicks(points.length, Math.max(2, Math.floor((W - pad) / 90))).forEach((i, k, a) => {
       g.textAlign = k === 0 ? "left" : k === a.length - 1 ? "right" : "center";
       g.fillText(points[i]!.label.slice(0, 10), k === 0 ? 0 : k === a.length - 1 ? W - pad : X(i), H - 3);
@@ -154,6 +154,7 @@ export function Chart({
   useEffect(() => {
     draw();
     addEventListener("resize", draw);
+    void document.fonts?.ready.then(draw);
     return () => removeEventListener("resize", draw);
   }, [draw]);
 
@@ -200,7 +201,7 @@ export function Chart({
         onBlur={() => setHover(null)}
         data-testid="chart"
       />
-      <div id={tipId} aria-live="polite" className="min-h-[18px] text-[13px] text-mut" data-testid="chart-tip">
+      <div id={tipId} aria-live="polite" className="min-h-[18px] text-sm text-mut" data-testid="chart-tip">
         {hp
           ? `${hp.label} · ${hp.value == null ? t("incomplete") : format(hp.value)}${hp.value == null ? "" : (hp.extra ?? "")}${compare && cvh != null ? ` · ${compare.name} ${format(cvh)}` : ""}`
           : t("hover")}
