@@ -5,7 +5,9 @@ export OMP_NUM_THREADS := 1
 export OPENBLAS_NUM_THREADS := 1
 export MKL_NUM_THREADS := 1
 
-.PHONY: panel setup core-test test lint format-check config-check codex-check check experiment benchmark data
+.PHONY: report panel setup core-test test lint format-check config-check codex-check check experiment benchmark data
+report:
+	$(PYTHON) tools/build_report_figures.py
 panel:
 	$(PYTHON) -m qtre.panel.server
 setup:
