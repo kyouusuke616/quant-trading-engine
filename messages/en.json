@@ -4,7 +4,6 @@
   "sim": "Engine simulation",
   "label": "Sections"
  },
- "lang": "PT",
  "banner": "Synthetic data and engine: they demonstrate mechanics, not B3 performance. No statistical conclusion (too few decisions).",
  "asset": {
   "placeholder": "Search a B3 ticker (e.g. BPAC11, PETR4)",
@@ -39,7 +38,8 @@
   "range": "Period",
   "type": "Chart type",
   "lineLabel": "Line chart, {n} points from {from} to {to}. Use arrow keys to move.",
-  "candleLabel": "Candlestick chart, {n} sessions from {from} to {to}. Use arrow keys to move."
+  "candleLabel": "Candlestick chart, {n} sessions from {from} to {to}. Use arrow keys to move.",
+  "gapLegend": "NAV_INCOMPLETO: session without complete NAV (gap, never a zero return)"
  },
  "sim": {
   "title": "F1/F2 engine on a synthetic fixture",
@@ -75,6 +75,24 @@
   "periodReturn": "Period return",
   "ok": "verified",
   "fail": "mismatch",
-  "summaryNote": "Return between the first and last complete NAV; NAV_INCOMPLETO sessions are skipped, never treated as zero. Synthetic data: no statistical significance."
- }
+  "summaryNote": "Return between the first and last complete NAV; NAV_INCOMPLETO sessions are skipped, never treated as zero. Synthetic data: no statistical significance.",
+  "g_run": "Run",
+  "g_costs": "Transaction costs",
+  "g_portfolio": "Portfolio",
+  "compare": "Compare with",
+  "noCompare": "No comparison",
+  "hint_half_spread_bps": "Half of the spread, in basis points",
+  "hint_slippage_bps": "Price slippage, in basis points",
+  "hint_fees_bps": "Fees and brokerage, in basis points",
+  "hint_max_name_weight": "Maximum fraction of NAV in one name",
+  "hint_initial_cash": "Initial cash of the simulation, in BRL",
+  "err_empty": "Enter a value.",
+  "err_nan": "Use a valid number.",
+  "err_range": "Value outside the allowed range ({min}–{max}).",
+  "loading": "Loading fixtures…",
+  "fixErrors": "Fix the highlighted fields to run.",
+  "copy": "Copy",
+  "copied": "Copied"
+ },
+ "langLabel": "Language"
 }

@@ -4,7 +4,6 @@
   "sim": "Simulação do motor",
   "label": "Seções"
  },
- "lang": "EN",
  "banner": "Dados e motor sintéticos: demonstram a mecânica, não desempenho na B3. Sem conclusão estatística (poucas decisões).",
  "asset": {
   "placeholder": "Pesquisar ticker da B3 (ex.: BPAC11, PETR4)",
@@ -39,7 +38,8 @@
   "range": "Período",
   "type": "Tipo de gráfico",
   "lineLabel": "Gráfico de linha, {n} pontos de {from} a {to}. Use as setas para percorrer.",
-  "candleLabel": "Gráfico de candles, {n} pregões de {from} a {to}. Use as setas para percorrer."
+  "candleLabel": "Gráfico de candles, {n} pregões de {from} a {to}. Use as setas para percorrer.",
+  "gapLegend": "NAV_INCOMPLETO: sessão sem NAV completo (lacuna, nunca retorno zero)"
  },
  "sim": {
   "title": "Motor F1/F2 sobre fixture sintética",
@@ -75,6 +75,24 @@
   "periodReturn": "Retorno no período",
   "ok": "confere",
   "fail": "não confere",
-  "summaryNote": "Retorno entre o primeiro e o último NAV completo; sessões NAV_INCOMPLETO são ignoradas, nunca tratadas como zero. Dados sintéticos: sem significância estatística."
- }
+  "summaryNote": "Retorno entre o primeiro e o último NAV completo; sessões NAV_INCOMPLETO são ignoradas, nunca tratadas como zero. Dados sintéticos: sem significância estatística.",
+  "g_run": "Execução",
+  "g_costs": "Custos de transação",
+  "g_portfolio": "Carteira",
+  "compare": "Comparar com",
+  "noCompare": "Sem comparação",
+  "hint_half_spread_bps": "Metade do spread, em pontos-base",
+  "hint_slippage_bps": "Derrapagem de preço, em pontos-base",
+  "hint_fees_bps": "Taxas e corretagem, em pontos-base",
+  "hint_max_name_weight": "Fração máxima do NAV em um ativo",
+  "hint_initial_cash": "Caixa inicial da simulação, em reais",
+  "err_empty": "Informe um valor.",
+  "err_nan": "Use um número válido.",
+  "err_range": "Valor fora da faixa permitida ({min}–{max}).",
+  "loading": "Carregando as fixtures…",
+  "fixErrors": "Corrija os campos destacados para simular.",
+  "copy": "Copiar",
+  "copied": "Copiado"
+ },
+ "langLabel": "Idioma"
 }

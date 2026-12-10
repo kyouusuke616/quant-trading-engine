@@ -1,7 +1,24 @@
 @import "tailwindcss";
 @theme {
-  --color-bg: #0b0d10; --color-card: #14181d; --color-fg: #e6e8eb; --color-mut: #8b929a;
-  --color-up: #22c08a; --color-dn: #f0475a; --color-ac: #4a8cff; --color-line: #222831; --color-tile: #1b2128; --color-on: #232a33;
+  --color-bg: #0b0d10;
+  --color-card: #14181d;
+  --color-fg: #e6e8eb;
+  --color-mut: #8b929a;
+  --color-up: #22c08a;
+  --color-dn: #f0475a;
+  --color-ac: #4a8cff;
+  --color-line: #222831;
+  --color-tile: #1b2128;
+  --color-on: #232a33;
 }
-body { background: var(--color-bg); color: var(--color-fg); font: 15px system-ui, sans-serif; margin: 0; }
-button { cursor: pointer; }
+body {
+  background: var(--color-bg);
+  color: var(--color-fg);
+  font:
+    15px system-ui,
+    sans-serif;
+  margin: 0;
+}
+button {
+  cursor: pointer;
+}
