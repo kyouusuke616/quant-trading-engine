@@ -21,3 +21,9 @@ Três linhas por semana: o que ficou pronto, o que quebrou, o que corta ou adia.
 - **Pendente:** ligar estratégias ao motor F1 (seleção/manifesto por `strategy_id`) e rodar em ≥ 2 ativos reais com custos — bloqueado por F3.
 - **Corta/adia:** sem ajuste por ações corporativas no z-score v1.
 - **Atualização:** estratégias ligadas ao motor F1 (`strategy=`; default inalterado, `run_id` idêntico); reversão na fixture: 0 ordens, só mecânica validada; `tests/test_f2_strategy_engine.py`.
+
+## Semana 7 — Relatório (10/12/2026)
+
+- **Pronto:** `report/REPORT.md` (pergunta, dados, metodologia, resultados, limitações, conclusões negativas) e 3 figuras SVG (`make report`); sem recálculo, lê só os artefatos F2 persistidos.
+- **Quebrou/pendente:** nenhum veredito por estratégia (semana 6 aberta: DSR, bootstrap em blocos, mapa de sensibilidade); momentum == equal_weight na fixture; `make check` não rodado (sem `.venv`).
+- **Corta/adia:** sem intervalos de confiança nem Sharpe (4 decisões); relatório com dados reais depende de F3.

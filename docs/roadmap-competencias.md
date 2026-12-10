@@ -119,9 +119,9 @@ nenhum item demonstra desempenho B3.
 
 - [x] Relatório comparativo F2 sintético (`src/qtre/validation/comparative_report.py`, `contrato-relatorio-comparativo-f2-v1.md`)
 - [x] Resumo F2 e acompanhamento de limitações (`resumo-f2-v1.md`, `status-projeto.md`)
-- [ ] `report/REPORT.md` (3–5 páginas): pergunta, dados, metodologia, resultados, limitações, conclusões incluindo negativas
-- [ ] 2–3 gráficos do relatório
-- [ ] Seção de limitações com viés de sobrevivência, ajuste de dados, custos simplificados
+- [x] `report/REPORT.md` (3–5 páginas; sintético, sem veredito de estratégia): pergunta, dados, metodologia, resultados, limitações, conclusões incluindo negativas
+- [x] 2–3 gráficos do relatório (`tools/build_report_figures.py` → `report/figures/*.svg`)
+- [x] Seção de limitações com viés de sobrevivência, ajuste de dados, custos simplificados
 
 **Pronto quando:** alguém que nunca viu o código entende o que foi feito e por que os números podem estar errados.
 
