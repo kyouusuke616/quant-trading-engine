@@ -27,6 +27,7 @@
   "source": "Source"
  },
  "chart": {
+  "open": "Open", "high": "High", "low": "Low", "close": "Close", "candles": "Candles", "line": "Line",
   "hover": "Hover over the chart",
   "incomplete": "NAV_INCOMPLETO"
  },

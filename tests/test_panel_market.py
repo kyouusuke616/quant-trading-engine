@@ -22,6 +22,16 @@ class PanelTests(unittest.TestCase):
         _, rows = market.parse_chart(payload([10.0, None, 12.0]))
         self.assertEqual([c for _, c, _ in rows], [10.0, 12.0])
 
+    def test_candles_ohlc_exact_and_invalid_dropped(self):
+        pl = payload([10.0, 11.0, 12.0])
+        q = pl["chart"]["result"][0]["indicators"]["quote"][0]
+        q.update(open=[9.0, None, 11.5], high=[10.5, 12.0, 12.5], low=[8.5, 10.0, 11.0])
+        c = market.parse_candles(pl)
+        self.assertEqual(len(c), 2)
+        self.assertEqual(c[0][1:], [9.0, 10.5, 8.5, 10.0, 100.0])
+        self.assertEqual(c[1][1:5], [11.5, 12.5, 11.0, 12.0])
+        self.assertEqual(market.parse_candles({}), [])
+
     def test_period_return_exact_and_no_extrapolation(self):
         rows = [(date(2024, 1, 2), 100.0, 0), (date(2024, 2, 2), 110.0, 0)]
         self.assertAlmostEqual(market.period_return(rows, date(2024, 1, 2)), 0.10)
