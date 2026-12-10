@@ -105,13 +105,13 @@ nenhum item demonstra desempenho B3.
 ## Semana 6 — Robustez e múltiplos testes
 
 - [x] Custos 1x a 3x+ para achar onde a estratégia deixa de sobreviver (nove cenários, sintético)
-- [~] Registro de tentativas — exigido pelo protocolo; falta um registro agregado (N) alimentando o DSR
-- [ ] Mapa de sensibilidade de parâmetros (região vs. ponto isolado)
-- [ ] Deflated Sharpe Ratio com N contado
-- [ ] Incerteza com método adequado à dependência temporal (ex.: bootstrap em blocos) e limites declarados
-- [ ] Estratégia de volatilidade EWMA (vol targeting) — aprovação de escopo
-- [ ] GARCH — **cortar primeiro se atrasar**
-- [ ] Veredito explícito por estratégia (sobrevive / não sobrevive) apoiado em número
+- [x] Registro de tentativas agregado (N) alimentando o DSR (`AttemptRegistry`, `src/qtre/validation/selection.py`)
+- [x] Mapa de sensibilidade de parâmetros: REGION / ISOLATED / FAIL (`sensitivity_map`); falta rodar em grade real
+- [x] Deflated Sharpe Ratio com N contado (`src/qtre/validation/inference.py`, oráculo manual); falta aplicar a retornos reais
+- [x] Bootstrap circular em blocos com seed (`block_bootstrap_ci`); limites: dependência fraca, amostra curta não é corrigida
+- [x] Estratégia EWMA de baixa volatilidade + `vol_target_exposure` (escopo aprovado 10/12/2026; `src/qtre/signals/ewma.py`, `docs/preregistro-volatilidade-ewma-v1.md`); a escala de exposição não está ligada ao motor (exige nova aprovação)
+- [x] GARCH — **cortado** por decisão do usuário (10/12/2026)
+- [~] Veredito numérico (`verdict`): critérios aprovados e pré-registrados (`docs/criterios-veredito-f6-v1.md`); falta aplicar a dados reais; no sintético devolve sempre `INCONCLUSIVO_SINTETICO`
 
 **Pronto quando:** cada estratégia tem veredito numérico. **Sintético não estabelece significância.**
 
