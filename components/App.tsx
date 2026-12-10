@@ -23,7 +23,6 @@ export function App() {
           <button type="button" className={cls(tab === "sim")} {...tabProps("sim")}>{t("tabs.sim")}</button></div>
         <Link href={pathname} locale={locale === "pt" ? "en" : "pt"} className="px-4 py-2 text-sm text-mut" hrefLang={locale === "pt" ? "en" : "pt"}>{t("lang")}</Link>
       </nav>
-      <p role="note" className="mb-3 rounded-lg bg-[#2a2412] px-3 py-2 text-[13px] text-[#e0b94a]">{t("banner")}</p>
       <div role="tabpanel" id={`${uid}-p-asset`} aria-labelledby={`${uid}-t-asset`} hidden={tab !== "asset"}><AssetTab /></div>
       <div role="tabpanel" id={`${uid}-p-sim`} aria-labelledby={`${uid}-t-sim`} hidden={tab !== "sim"}><SimTab /></div>
     </main>

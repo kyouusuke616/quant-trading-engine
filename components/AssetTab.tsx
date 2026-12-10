@@ -96,9 +96,8 @@ export function AssetTab() {
           <div className="mb-2 flex gap-1">{data.fundamentals.groups.map((g, i) => (
             <button key={g.title} type="button" aria-pressed={i === fundTab} onClick={() => setFundTab(i)} className={`rounded-lg px-3 py-1 ${i === fundTab ? "bg-on" : "text-mut"}`}>{g.title}</button>))}</div>
           <KV rows={data.fundamentals.groups[fundTab]?.items ?? []} />
-          <p className="text-[13px] text-mut">{data.fundamentals.source}. {data.fundamentals.note}</p></>)
+</>)
           : <p className="text-[13px] text-mut">{t("noFund")}</p>}</Card>
-        <p className="text-[13px] text-mut">{serverText(locale, data.source)}. {serverText(locale, data.disclaimer)}</p>
       </>)}
     </div>
   );
