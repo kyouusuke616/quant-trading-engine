@@ -72,7 +72,11 @@ export function CandleChart({
       g.moveTo(x, Y(h));
       g.lineTo(x, Y(l));
       g.stroke();
-      g.fillRect(x - bw / 2, Math.min(Y(o), Y(c)), bw, Math.max(1, Math.abs(Y(o) - Y(c))));
+      const by = Math.min(Y(o), Y(c)),
+        bh = Math.max(1, Math.abs(Y(o) - Y(c)));
+      // alta = corpo preenchido; baixa = corpo vazado (forma, não só cor)
+      if (up) g.fillRect(x - bw / 2, by, bw, bh);
+      else g.strokeRect(x - bw / 2 + 0.5, by + 0.5, Math.max(1, bw - 1), Math.max(1, bh - 1));
     });
     if (hover != null) {
       g.strokeStyle = Q.text3;
@@ -132,6 +136,16 @@ export function CandleChart({
         {hc
           ? `${hc[0]} · ${t("open")} ${format(hc[1])} · ${t("high")} ${format(hc[2])} · ${t("low")} ${format(hc[3])} · ${t("close")} ${format(hc[4])}`
           : t("hover")}
+      </div>
+      <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-mut" data-testid="candle-legend">
+        <span>
+          <span aria-hidden="true" className="mr-1.5 inline-block size-2.5 bg-up align-middle" />
+          {t("candleUp")}
+        </span>
+        <span>
+          <span aria-hidden="true" className="mr-1.5 inline-block size-2.5 border border-dn align-middle" />
+          {t("candleDown")}
+        </span>
       </div>
     </div>
   );

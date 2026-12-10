@@ -39,6 +39,10 @@
   "type": "Tipo de gráfico",
   "lineLabel": "Gráfico de linha, {n} pontos de {from} a {to}. Use as setas para percorrer.",
   "candleLabel": "Gráfico de candles, {n} pregões de {from} a {to}. Use as setas para percorrer.",
+  "candleUp": "Alta (fechamento ≥ abertura): corpo cheio",
+  "candleDown": "Baixa (fechamento < abertura): corpo vazado",
+  "trendUp": "Período em alta (último valor ≥ primeiro)",
+  "trendDown": "Período em baixa (último valor < primeiro)",
   "gapLegend": "NAV_INCOMPLETO: sessão sem NAV completo (lacuna, nunca retorno zero)"
  },
  "sim": {
