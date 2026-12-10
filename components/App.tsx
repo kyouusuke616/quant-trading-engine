@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { AssetTab } from "./AssetTab";
 import { SimTab } from "./SimTab";
+import { Wordmark } from "./Brand";
 import { Link, usePathname } from "@/i18n/navigation";
 import { parseTab, setQueryParam, type Tab } from "@/lib/urlstate";
 
@@ -54,6 +55,9 @@ export function App() {
   });
   return (
     <main className="mx-auto max-w-[920px] p-4">
+      <header className="mb-4 flex items-center border-b border-line pb-4">
+        <Wordmark className="h-5 text-fg" />
+      </header>
       <nav className="mb-2 flex items-center justify-between">
         <div role="tablist" aria-label={t("tabs.label")} onKeyDown={onKey}>
           <button type="button" className={cls(tab === "asset")} {...tabProps("asset")}>

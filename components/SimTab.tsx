@@ -127,7 +127,7 @@ export function SimTab({ active = true }: { active?: boolean }) {
   }, [res, cmp, t]);
   const sum = useMemo(() => (res ? navSummary(res.nav) : null), [res]);
   const fmt = useMemo(() => (v: number) => nf(locale, 2).format(v), [locale]);
-  const input = "rounded-md border border-[#2a3038] bg-[#0f1216] p-2 text-sm text-fg";
+  const input = "rounded-md border border-ctl bg-bg p-2 text-sm text-fg";
   const label = "flex flex-col gap-1 text-[13px] text-mut";
 
   return (
@@ -209,7 +209,7 @@ export function SimTab({ active = true }: { active?: boolean }) {
           <div className="flex flex-wrap items-center gap-3">
             <button
               disabled={busy || !meta || invalid}
-              className="rounded-lg bg-ac px-4 py-2 text-sm text-white disabled:opacity-50"
+              className="rounded-lg bg-ac px-4 py-2 text-sm font-medium text-bg disabled:opacity-50"
             >
               {busy ? t("running") : t("run")}
             </button>
@@ -250,7 +250,7 @@ export function SimTab({ active = true }: { active?: boolean }) {
                 <span className="text-xs text-mut">Replay</span>
               </div>
               <div className="rounded-md bg-tile p-2.5 text-center">
-                <b className={`block ${res.nav_incomplete ? "text-[#e0b94a]" : ""}`}>
+                <b className={`block ${res.nav_incomplete ? "text-warn" : ""}`}>
                   {res.nav_incomplete}/{res.nav.length}
                 </b>
                 <span className="text-xs text-mut">NAV_INCOMPLETO</span>
@@ -271,11 +271,7 @@ export function SimTab({ active = true }: { active?: boolean }) {
                     : `✗ ${t("replayBad")}${res.replay.error ? ": " + res.replay.error : ""}`,
                   res.replay.verified ? "text-up" : "text-dn",
                 ],
-                [
-                  "NAV_INCOMPLETO",
-                  `${res.nav_incomplete} ${t("incomplete")}`,
-                  res.nav_incomplete ? "text-[#e0b94a]" : "",
-                ],
+                ["NAV_INCOMPLETO", `${res.nav_incomplete} ${t("incomplete")}`, res.nav_incomplete ? "text-warn" : ""],
                 [t("snapHash"), <CopyValue key="s" value={res.manifest.snapshot_hash} />],
                 [t("runId"), <CopyValue key="r" value={res.manifest.run_id} />],
                 [t("codeHash"), <CopyValue key="c" value={String(res.manifest.code_hash)} />],

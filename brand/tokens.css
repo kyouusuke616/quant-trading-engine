@@ -1,0 +1,55 @@
+/* QANTIR — tokens da identidade visual (proposta v0.1). Fonte única de verdade. */
+:root {
+  /* superfícies */
+  --q-bg-0: #0a0c0f;
+  --q-bg-1: #101317;
+  --q-bg-2: #171b21;
+  /* linhas: só decorativas (1.39:1 / 1.93:1) — nunca como borda de componente */
+  --q-line: #262c34;
+  --q-line-strong: #3a424d;
+  /* texto */
+  --q-text-1: #e6e9ed;
+  --q-text-2: #b4bcc6;
+  --q-text-3: #8b95a1;
+  /* acento único */
+  --q-accent: #5aa9e6;
+  --q-accent-dim: #2c5578;
+  /* semânticas (sempre com texto/ícone/marcador) */
+  --q-pos: #5cc09a;
+  --q-warn: #d9a441;
+  --q-neg: #e5736b;
+  /* tema claro / impressão */
+  --q-paper: #f4f5f7;
+  --q-ink: #0a0c0f;
+  --q-ink-2: #3a424d;
+  --q-accent-on-paper: #1f6fb2;
+
+  /* tipografia */
+  --q-font-sans: "Inter", "IBM Plex Sans", "Segoe UI", Arial, sans-serif;
+  --q-font-mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --q-weight-regular: 400;
+  --q-weight-medium: 500;
+  --q-tracking-wordmark: 0.42em;
+  --q-tracking-label: 0.14em;
+  --q-fs-xs: 12px;
+  --q-fs-sm: 14px;
+  --q-fs-md: 16px;
+  --q-fs-lg: 20px;
+  --q-fs-xl: 32px;
+  --q-fs-2xl: 56px;
+
+  /* espaçamento: base 8 px */
+  --q-space-1: 8px;
+  --q-space-2: 16px;
+  --q-space-3: 24px;
+  --q-space-4: 32px;
+  --q-space-5: 40px;
+  --q-space-6: 48px;
+  --q-space-8: 64px;
+  --q-space-10: 80px;
+
+  /* divisor/grid decorativo (1px) */
+  --q-rule-decorative: 1px solid var(--q-line);
+  /* borda de componente interativo: >= 3:1 contra o fundo adjacente */
+  --q-border-control: 1px solid var(--q-text-3);
+}

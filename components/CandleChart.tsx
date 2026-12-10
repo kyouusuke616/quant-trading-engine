@@ -1,4 +1,5 @@
 "use client";
+import { Q } from "@/lib/theme";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { indexFromX, stepIndex } from "@/lib/chart";
@@ -43,23 +44,23 @@ export function CandleChart({
     const priceH = H - 16 - H * VOL_H - 8;
     const X = (i: number) => 4 + (i + 0.5) * step;
     const Y = (v: number) => 8 + priceH - ((v - lo) / (hi - lo || 1)) * priceH;
-    g.font = "11px system-ui";
+    g.font = `12px ${Q.font}`;
     g.textAlign = "right";
     for (let k = 0; k < 5; k++) {
       const v = lo + ((hi - lo) * k) / 4,
         y = Y(v);
-      g.strokeStyle = "#222831";
+      g.strokeStyle = Q.line;
       g.lineWidth = 1;
       g.beginPath();
       g.moveTo(0, y);
       g.lineTo(W - PAD, y);
       g.stroke();
-      g.fillStyle = "#8b929a";
+      g.fillStyle = Q.text3;
       g.fillText(format(v), W, y + 4);
     }
     candles.forEach(([, o, h, l, c, v], i) => {
       const up = c >= o,
-        col = up ? "#22c08a" : "#f0475a",
+        col = up ? Q.pos : Q.neg,
         x = X(i);
       g.fillStyle = col;
       g.strokeStyle = col;
@@ -74,7 +75,7 @@ export function CandleChart({
       g.fillRect(x - bw / 2, Math.min(Y(o), Y(c)), bw, Math.max(1, Math.abs(Y(o) - Y(c))));
     });
     if (hover != null) {
-      g.strokeStyle = "#8b929a";
+      g.strokeStyle = Q.text3;
       g.setLineDash([3, 3]);
       g.beginPath();
       g.moveTo(X(hover), 0);
