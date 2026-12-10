@@ -126,7 +126,8 @@ def simulate(body) -> tuple[int, dict]:
 
 def ticker(symbol: str) -> tuple[int, dict]:
     panel = dict(get_panel(symbol))
-    if os.environ.get("QTRE_SHOW_FUNDAMENTALS") != "1":
+    fund = panel.get("fundamentals")
+    if fund and fund.get("origin") == "manual" and os.environ.get("QTRE_SHOW_FUNDAMENTALS") != "1":
         panel["fundamentals"] = None  # transcrição manual de terceiros: off por padrão em público
     return 200, panel
 

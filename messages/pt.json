@@ -20,7 +20,7 @@
   "hi52": "Máx. 52 sem.",
   "lo52": "Mín. 52 sem.",
   "fund": "Indicadores fundamentalistas",
-  "noFund": "Fundamentos desativados ou não cadastrados para este ticker.",
+  "noFund": "Fundamentos indisponíveis para este ticker no momento (fonte fora do ar ou ticker não coberto).",
   "bull": "alta",
   "bear": "baixa",
   "inPeriod": "no período",
