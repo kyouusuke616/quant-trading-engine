@@ -1,7 +1,8 @@
 {
  "tabs": {
   "asset": "Ativo",
-  "sim": "Simulação do motor"
+  "sim": "Simulação do motor",
+  "label": "Seções"
  },
  "lang": "EN",
  "banner": "Dados e motor sintéticos: demonstram a mecânica, não desempenho na B3. Sem conclusão estatística (poucas decisões).",
@@ -27,9 +28,18 @@
   "source": "Fonte"
  },
  "chart": {
-  "open": "Abertura", "high": "Máxima", "low": "Mínima", "close": "Fechamento", "candles": "Candles", "line": "Linha",
-  "hover": "Passe o mouse sobre o gráfico",
-  "incomplete": "NAV_INCOMPLETO"
+  "open": "Abertura",
+  "high": "Máxima",
+  "low": "Mínima",
+  "close": "Fechamento",
+  "candles": "Candles",
+  "line": "Linha",
+  "hover": "Passe o mouse, toque ou use as setas do teclado sobre o gráfico",
+  "incomplete": "NAV_INCOMPLETO",
+  "range": "Período",
+  "type": "Tipo de gráfico",
+  "lineLabel": "Gráfico de linha, {n} pontos de {from} a {to}. Use as setas para percorrer.",
+  "candleLabel": "Gráfico de candles, {n} pregões de {from} a {to}. Use as setas para percorrer."
  },
  "sim": {
   "title": "Motor F1/F2 sobre fixture sintética",
@@ -59,6 +69,12 @@
   "signalsT": "Sinais",
   "ordersT": "Ordens (execução na próxima abertura)",
   "fillsT": "Execuções",
-  "ledgerT": "Lançamentos"
+  "ledgerT": "Lançamentos",
+  "summary": "Resumo",
+  "finalNav": "NAV final (R$)",
+  "periodReturn": "Retorno no período",
+  "ok": "confere",
+  "fail": "não confere",
+  "summaryNote": "Retorno entre o primeiro e o último NAV completo; sessões NAV_INCOMPLETO são ignoradas, nunca tratadas como zero. Dados sintéticos: sem significância estatística."
  }
 }

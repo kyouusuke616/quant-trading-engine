@@ -1,6 +1,7 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
+import { indexFromX, stepIndex } from "@/lib/chart";
 
 /** [data, abertura, máxima, mínima, fechamento, volume] */
 export type Candle = [string, number, number, number, number, number];
@@ -8,7 +9,7 @@ export type Candle = [string, number, number, number, number, number];
 /** Candlestick em canvas (estilo TradingView): corpo abertura→fechamento, pavio mín→máx, volume ao fundo. */
 export function CandleChart({ candles, format, height = 320 }: { candles: Candle[]; format: (v: number) => string; height?: number }) {
   const t = useTranslations("chart");
-  const ref = useRef<HTMLCanvasElement>(null);
+  const ref = useRef<HTMLCanvasElement>(null), tipId = useId();
   const [hover, setHover] = useState<number | null>(null);
   const PAD = 60, VOL_H = 0.18;
 
@@ -43,12 +44,15 @@ export function CandleChart({ candles, format, height = 320 }: { candles: Candle
   const hc = hover != null ? candles[hover] : undefined;
   return (
     <div>
-      <canvas ref={ref} style={{ width: "100%", height, display: "block" }} height={height}
-        onMouseMove={(e) => { const r = e.currentTarget.getBoundingClientRect();
-          const i = Math.floor(((e.clientX - r.left - 4) / (r.width - PAD - 4)) * candles.length);
-          setHover(Math.max(0, Math.min(candles.length - 1, i))); }}
-        onMouseLeave={() => setHover(null)} data-testid="candle-chart" />
-      <div className="h-[18px] text-[13px] text-mut" data-testid="chart-tip">
+      <canvas ref={ref} style={{ width: "100%", height, display: "block", touchAction: "pan-y" }} height={height}
+        role="img" tabIndex={0} aria-label={t("candleLabel", { n: candles.length, from: candles[0]?.[0] ?? "", to: candles[candles.length - 1]?.[0] ?? "" })}
+        aria-describedby={tipId} className="rounded-md focus-visible:outline-2 focus-visible:outline-ac"
+        onPointerMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); setHover(indexFromX(e.clientX - r.left, r.width, candles.length, "floor")); }}
+        onPointerDown={(e) => { const r = e.currentTarget.getBoundingClientRect(); setHover(indexFromX(e.clientX - r.left, r.width, candles.length, "floor")); }}
+        onPointerLeave={(e) => { if (e.pointerType === "mouse") setHover(null); }}
+        onKeyDown={(e) => { const i = stepIndex(hover, e.key, candles.length); if (i != null) { e.preventDefault(); setHover(i); } else if (e.key === "Escape") setHover(null); }}
+        onBlur={() => setHover(null)} data-testid="candle-chart" />
+      <div id={tipId} aria-live="polite" className="min-h-[18px] text-[13px] text-mut" data-testid="chart-tip">
         {hc ? `${hc[0]} · ${t("open")} ${format(hc[1])} · ${t("high")} ${format(hc[2])} · ${t("low")} ${format(hc[3])} · ${t("close")} ${format(hc[4])}` : t("hover")}
       </div>
     </div>

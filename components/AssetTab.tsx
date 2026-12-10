@@ -55,22 +55,22 @@ export function AssetTab() {
           className="flex-1 rounded-lg border border-[#2a3038] bg-card p-3 text-base uppercase text-fg" />
         <button className={`${btn} bg-ac text-white`}>{t("search")}</button>
       </form>
-      <div className="my-2 flex gap-1.5">{recent.map((s) => (
+      <div className="my-2 flex flex-wrap gap-1.5">{recent.map((s) => (
         <button key={s} type="button" onClick={() => void load(s)} className="rounded-lg bg-card px-2.5 py-1 text-mut">{s}</button>))}</div>
       <p role="status" className="text-mut">{status}</p>
       {data && (<>
         <header>
           <h1 className="mt-2 text-[22px]">{data.symbol} <small className="text-sm font-normal text-mut">{data.name}</small></h1>
           <div className="text-[34px] font-semibold">{fmt(data.price)} <span className="text-sm text-mut">{data.currency}</span>{" "}
-            <span className={`ml-2 text-lg ${tone(data.change)}`}>{data.change > 0 ? "+" : ""}{fmt(data.change)} {pct(locale, data.change_pct)}</span></div>
+            <span className={`ml-2 text-lg ${tone(data.change)}`}><span aria-hidden="true">{data.change > 0 ? "▲" : data.change < 0 ? "▼" : "■"} </span>{data.change > 0 ? "+" : ""}{fmt(data.change)} {pct(locale, data.change_pct)}</span></div>
           <p className="text-[13px] text-mut">{t("lastClose")}: {data.last_date} · {data.exchange}</p>
         </header>
         <Card>
-          <div className="mb-2 flex gap-1">{RANGES.map((r) => (
-            <button key={r} type="button" onClick={() => setRange(r)}
+          <div className="mb-2 flex flex-wrap gap-1" role="group" aria-label={t2("range")}>{RANGES.map((r) => (
+            <button key={r} type="button" aria-pressed={r === range} onClick={() => setRange(r)}
               className={`rounded-lg px-2.5 py-1 ${r === range ? "bg-on text-fg" : "text-mut"}`}>{r}</button>))}</div>
-          <div className="mb-2 flex gap-1">{(["candles", "line"] as const).map((m) => (
-            <button key={m} type="button" onClick={() => setMode(m)}
+          <div className="mb-2 flex gap-1" role="group" aria-label={t2("type")}>{(["candles", "line"] as const).map((m) => (
+            <button key={m} type="button" aria-pressed={m === mode} onClick={() => setMode(m)}
               className={`rounded-lg px-2.5 py-1 ${m === mode ? "bg-on text-fg" : "text-mut"}`}>{t2(m)}</button>))}</div>
           {mode === "candles" && candleView.length > 0
             ? <CandleChart candles={candleView} format={fmt} />
@@ -94,7 +94,7 @@ export function AssetTab() {
           [t("hi52"), fmt(data.high_52w)], [t("lo52"), fmt(data.low_52w)]]} /></Card>
         <Card title={t("fund")}>{data.fundamentals ? (<>
           <div className="mb-2 flex gap-1">{data.fundamentals.groups.map((g, i) => (
-            <button key={g.title} type="button" onClick={() => setFundTab(i)} className={`rounded-lg px-3 py-1 ${i === fundTab ? "bg-on" : "text-mut"}`}>{g.title}</button>))}</div>
+            <button key={g.title} type="button" aria-pressed={i === fundTab} onClick={() => setFundTab(i)} className={`rounded-lg px-3 py-1 ${i === fundTab ? "bg-on" : "text-mut"}`}>{g.title}</button>))}</div>
           <KV rows={data.fundamentals.groups[fundTab]?.items ?? []} />
           <p className="text-[13px] text-mut">{data.fundamentals.source}. {data.fundamentals.note}</p></>)
           : <p className="text-[13px] text-mut">{t("noFund")}</p>}</Card>

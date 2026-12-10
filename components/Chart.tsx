@@ -1,13 +1,14 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
+import { indexFromX, stepIndex } from "@/lib/chart";
 
 export type Point = { label: string; value: number | null; extra?: string };
 
 /** Linha em canvas. `value: null` vira lacuna tracejada (NAV_INCOMPLETO), nunca zero. */
 export function Chart({ points, format, height = 260 }: { points: Point[]; format: (v: number) => string; height?: number }) {
   const t = useTranslations("chart");
-  const ref = useRef<HTMLCanvasElement>(null);
+  const ref = useRef<HTMLCanvasElement>(null), tipId = useId();
   const [hover, setHover] = useState<number | null>(null);
 
   const draw = useCallback(() => {
@@ -43,12 +44,15 @@ export function Chart({ points, format, height = 260 }: { points: Point[]; forma
   const hp = hover != null ? points[hover] : undefined;
   return (
     <div>
-      <canvas ref={ref} style={{ width: "100%", height, display: "block" }} height={height}
-        onMouseMove={(e) => { const r = e.currentTarget.getBoundingClientRect();
-          const i = Math.round(((e.clientX - r.left - 4) / (r.width - 64)) * (points.length - 1));
-          setHover(Math.max(0, Math.min(points.length - 1, i))); }}
-        onMouseLeave={() => setHover(null)} data-testid="chart" />
-      <div className="h-[18px] text-[13px] text-mut" data-testid="chart-tip">
+      <canvas ref={ref} style={{ width: "100%", height, display: "block", touchAction: "pan-y" }} height={height}
+        role="img" tabIndex={0} aria-label={t("lineLabel", { n: points.length, from: points[0]?.label ?? "", to: points[points.length - 1]?.label ?? "" })}
+        aria-describedby={tipId} className="rounded-md focus-visible:outline-2 focus-visible:outline-ac"
+        onPointerMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); setHover(indexFromX(e.clientX - r.left, r.width, points.length, "round")); }}
+        onPointerDown={(e) => { const r = e.currentTarget.getBoundingClientRect(); setHover(indexFromX(e.clientX - r.left, r.width, points.length, "round")); }}
+        onPointerLeave={(e) => { if (e.pointerType === "mouse") setHover(null); }}
+        onKeyDown={(e) => { const i = stepIndex(hover, e.key, points.length); if (i != null) { e.preventDefault(); setHover(i); } else if (e.key === "Escape") setHover(null); }}
+        onBlur={() => setHover(null)} data-testid="chart" />
+      <div id={tipId} aria-live="polite" className="min-h-[18px] text-[13px] text-mut" data-testid="chart-tip">
         {hp ? `${hp.label} · ${hp.value == null ? t("incomplete") : format(hp.value)}${hp.value == null ? "" : hp.extra ?? ""}` : t("hover")}
       </div>
     </div>
