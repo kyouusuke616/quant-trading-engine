@@ -109,9 +109,9 @@ export function AssetTab() {
           maxLength={10}
           placeholder={t("placeholder")}
           aria-label={t("search")}
-          className="flex-1 rounded-lg border border-[#2a3038] bg-card p-3 text-base uppercase text-fg"
+          className="flex-1 rounded-lg border border-ctl bg-card p-3 text-base uppercase text-fg"
         />
-        <button className={`${btn} bg-ac text-white`}>{t("search")}</button>
+        <button className={`${btn} bg-ac font-medium text-bg`}>{t("search")}</button>
       </form>
       <div className="my-2 flex flex-wrap gap-1.5">
         {recent.map((s) => (

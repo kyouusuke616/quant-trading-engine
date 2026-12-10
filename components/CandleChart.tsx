@@ -1,4 +1,5 @@
 "use client";
+import { Q } from "@/lib/theme";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { indexFromX, stepIndex } from "@/lib/chart";
@@ -43,23 +44,23 @@ export function CandleChart({
     const priceH = H - 16 - H * VOL_H - 8;
     const X = (i: number) => 4 + (i + 0.5) * step;
     const Y = (v: number) => 8 + priceH - ((v - lo) / (hi - lo || 1)) * priceH;
-    g.font = "11px system-ui";
+    g.font = `12px ${Q.font}`;
     g.textAlign = "right";
     for (let k = 0; k < 5; k++) {
       const v = lo + ((hi - lo) * k) / 4,
         y = Y(v);
-      g.strokeStyle = "#222831";
+      g.strokeStyle = Q.line;
       g.lineWidth = 1;
       g.beginPath();
       g.moveTo(0, y);
       g.lineTo(W - PAD, y);
       g.stroke();
-      g.fillStyle = "#8b929a";
+      g.fillStyle = Q.text3;
       g.fillText(format(v), W, y + 4);
     }
     candles.forEach(([, o, h, l, c, v], i) => {
       const up = c >= o,
-        col = up ? "#22c08a" : "#f0475a",
+        col = up ? Q.pos : Q.neg,
         x = X(i);
       g.fillStyle = col;
       g.strokeStyle = col;
@@ -71,10 +72,14 @@ export function CandleChart({
       g.moveTo(x, Y(h));
       g.lineTo(x, Y(l));
       g.stroke();
-      g.fillRect(x - bw / 2, Math.min(Y(o), Y(c)), bw, Math.max(1, Math.abs(Y(o) - Y(c))));
+      const by = Math.min(Y(o), Y(c)),
+        bh = Math.max(1, Math.abs(Y(o) - Y(c)));
+      // alta = corpo preenchido; baixa = corpo vazado (forma, não só cor)
+      if (up) g.fillRect(x - bw / 2, by, bw, bh);
+      else g.strokeRect(x - bw / 2 + 0.5, by + 0.5, Math.max(1, bw - 1), Math.max(1, bh - 1));
     });
     if (hover != null) {
-      g.strokeStyle = "#8b929a";
+      g.strokeStyle = Q.text3;
       g.setLineDash([3, 3]);
       g.beginPath();
       g.moveTo(X(hover), 0);
@@ -131,6 +136,16 @@ export function CandleChart({
         {hc
           ? `${hc[0]} · ${t("open")} ${format(hc[1])} · ${t("high")} ${format(hc[2])} · ${t("low")} ${format(hc[3])} · ${t("close")} ${format(hc[4])}`
           : t("hover")}
+      </div>
+      <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-mut" data-testid="candle-legend">
+        <span>
+          <span aria-hidden="true" className="mr-1.5 inline-block size-2.5 bg-up align-middle" />
+          {t("candleUp")}
+        </span>
+        <span>
+          <span aria-hidden="true" className="mr-1.5 inline-block size-2.5 border border-dn align-middle" />
+          {t("candleDown")}
+        </span>
       </div>
     </div>
   );

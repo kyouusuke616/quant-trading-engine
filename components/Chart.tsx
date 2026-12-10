@@ -1,4 +1,5 @@
 "use client";
+import { Q } from "@/lib/theme";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { axisTicks, indexFromX, stepIndex } from "@/lib/chart";
@@ -46,10 +47,10 @@ export function Chart({
       pad = 60;
     const X = (i: number) => (i / (points.length - 1)) * (W - pad - 4) + 4;
     const Y = (v: number) => H - 16 - ((v - lo) / (hi - lo || 1)) * (H - 32);
-    const col = ys[ys.length - 1]! >= ys[0]! ? "#22c08a" : "#f0475a";
-    g.strokeStyle = "#222831";
-    g.fillStyle = "#8b929a";
-    g.font = "11px system-ui";
+    const col = ys[ys.length - 1]! >= ys[0]! ? Q.pos : Q.neg;
+    g.strokeStyle = Q.line;
+    g.fillStyle = Q.text3;
+    g.font = `12px ${Q.font}`;
     g.textAlign = "right";
     for (let k = 0; k < 4; k++) {
       const v = lo + ((hi - lo) * k) / 3,
@@ -61,7 +62,7 @@ export function Chart({
       g.fillText(format(v), W, y + 4);
     }
     if (compare) {
-      g.strokeStyle = "#8b929a";
+      g.strokeStyle = Q.text3;
       g.lineWidth = 1.5;
       g.setLineDash([6, 4]);
       g.beginPath();
@@ -94,7 +95,7 @@ export function Chart({
     g.stroke();
     points.forEach((p, i) => {
       if (p.value != null) return;
-      g.strokeStyle = "#e0a030";
+      g.strokeStyle = Q.warn;
       g.lineWidth = 1;
       g.setLineDash([3, 3]);
       g.beginPath();
@@ -103,15 +104,39 @@ export function Chart({
       g.stroke();
       g.setLineDash([]);
     });
-    g.fillStyle = "#8b929a";
-    g.font = "11px system-ui";
+    g.fillStyle = Q.text3;
+    g.font = `12px ${Q.font}`;
     axisTicks(points.length, Math.max(2, Math.floor((W - pad) / 90))).forEach((i, k, a) => {
       g.textAlign = k === 0 ? "left" : k === a.length - 1 ? "right" : "center";
       g.fillText(points[i]!.label.slice(0, 10), k === 0 ? 0 : k === a.length - 1 ? W - pad : X(i), H - 3);
     });
+    // marcador de tendência no último ponto: ▲ alta / ▼ baixa (forma, não só cor)
+    let li = -1;
+    points.forEach((p, i) => {
+      if (p.value != null) li = i;
+    });
+    if (li >= 0) {
+      const mx = X(li),
+        my = Y(points[li]!.value!),
+        up = col === Q.pos,
+        ty = Math.max(2, Math.min(H - 20, up ? my - 18 : my + 6));
+      g.fillStyle = col;
+      g.beginPath();
+      if (up) {
+        g.moveTo(mx, ty);
+        g.lineTo(mx - 5, ty + 10);
+        g.lineTo(mx + 5, ty + 10);
+      } else {
+        g.moveTo(mx, ty + 10);
+        g.lineTo(mx - 5, ty);
+        g.lineTo(mx + 5, ty);
+      }
+      g.closePath();
+      g.fill();
+    }
     const hp = hover != null ? points[hover] : undefined;
     if (hover != null && hp) {
-      g.strokeStyle = "#8b929a";
+      g.strokeStyle = Q.text3;
       g.lineWidth = 1;
       g.beginPath();
       g.moveTo(X(hover), 0);
@@ -180,37 +205,36 @@ export function Chart({
           ? `${hp.label} · ${hp.value == null ? t("incomplete") : format(hp.value)}${hp.value == null ? "" : (hp.extra ?? "")}${compare && cvh != null ? ` · ${compare.name} ${format(cvh)}` : ""}`
           : t("hover")}
       </div>
-      {(compare || hasGap) && (
-        <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-mut" data-testid="chart-legend">
-          {compare && (
-            <span>
-              <span
-                aria-hidden="true"
-                className={`mr-1.5 inline-block w-4 border-t-2 align-middle ${trendUp ? "border-up" : "border-dn"}`}
-              />
-              {name ?? ""}
-            </span>
-          )}
-          {compare && (
-            <span>
-              <span
-                aria-hidden="true"
-                className="mr-1.5 inline-block w-4 border-t-2 border-dashed border-mut align-middle"
-              />
-              {compare.name}
-            </span>
-          )}
-          {hasGap && (
-            <span>
-              <span
-                aria-hidden="true"
-                className="mr-1.5 inline-block w-4 border-t border-dashed border-[#e0a030] align-middle"
-              />
-              {t("gapLegend")}
-            </span>
-          )}
-        </div>
-      )}
+      <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-mut" data-testid="chart-legend">
+        <span>{trendUp ? "▲ " + t("trendUp") : "▼ " + t("trendDown")}</span>
+        {compare && (
+          <span>
+            <span
+              aria-hidden="true"
+              className={`mr-1.5 inline-block w-4 border-t-2 align-middle ${trendUp ? "border-up" : "border-dn"}`}
+            />
+            {name ?? ""}
+          </span>
+        )}
+        {compare && (
+          <span>
+            <span
+              aria-hidden="true"
+              className="mr-1.5 inline-block w-4 border-t-2 border-dashed border-mut align-middle"
+            />
+            {compare.name}
+          </span>
+        )}
+        {hasGap && (
+          <span>
+            <span
+              aria-hidden="true"
+              className="mr-1.5 inline-block w-4 border-t border-dashed border-warn align-middle"
+            />
+            {t("gapLegend")}
+          </span>
+        )}
+      </div>
     </div>
   );
 }

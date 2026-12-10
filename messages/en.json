@@ -39,6 +39,10 @@
   "type": "Chart type",
   "lineLabel": "Line chart, {n} points from {from} to {to}. Use arrow keys to move.",
   "candleLabel": "Candlestick chart, {n} sessions from {from} to {to}. Use arrow keys to move.",
+  "candleUp": "Up (close ≥ open): filled body",
+  "candleDown": "Down (close < open): hollow body",
+  "trendUp": "Period up (last value ≥ first)",
+  "trendDown": "Period down (last value < first)",
   "gapLegend": "NAV_INCOMPLETO: session without complete NAV (gap, never a zero return)"
  },
  "sim": {

@@ -1,6 +1,7 @@
+import { Q } from "@/lib/theme";
 import type { Signal } from "@/lib/types";
 
-const COLORS = ["#f0475a", "#b0414f", "#8b929a", "#4a7fd0", "#4a8cff"];
+const COLORS = [Q.neg, "#a5544f", Q.text3, "#4a86bd", Q.accent];
 const CX = 100,
   CY = 100,
   R = 80;
@@ -15,7 +16,7 @@ export function Gauge({ signal }: { signal: Signal }) {
           [x1, y1] = pt(Math.PI - ((i + 1) * Math.PI) / 5 + 0.04, R);
         return <path key={c} d={`M${x0},${y0} A${R},${R} 0 0 1 ${x1},${y1}`} stroke={c} strokeWidth={7} fill="none" />;
       })}
-      <line x1={CX} y1={CY} x2={nx} y2={ny} stroke="#e6e8eb" strokeWidth={3} strokeLinecap="round" />
+      <line x1={CX} y1={CY} x2={nx} y2={ny} stroke={Q.text1} strokeWidth={3} strokeLinecap="round" />
     </svg>
   );
 }
