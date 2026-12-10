@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>QANTIR — roadmap do MVP</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+*{box-sizing:border-box;margin:0}
+body{width:1600px;height:900px;background:var(--q-bg-0);color:var(--q-text-1);font-family:var(--q-font-sans);position:relative;overflow:hidden;
+ background-image:linear-gradient(var(--q-line) 1px,transparent 1px),linear-gradient(90deg,var(--q-line) 1px,transparent 1px);background-size:80px 80px;background-position:0 0}
+body::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 20% 0%,transparent 40%,var(--q-bg-0) 100%),rgba(10,12,15,.82)}
+.w{position:relative;padding:64px 80px;height:100%;display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;align-items:flex-start}
+.label{font-size:var(--q-fs-xs);letter-spacing:var(--q-tracking-label);text-transform:uppercase;color:var(--q-text-3);font-family:var(--q-font-mono)}
+h1{font-size:var(--q-fs-xl);font-weight:var(--q-weight-medium);margin-top:var(--q-space-2);max-width:900px;line-height:1.2}
+.logo{height:32px;color:var(--q-text-1)}
+.grid{margin-top:var(--q-space-5);border:var(--q-border-control);background:var(--q-bg-1);flex:1}
+.row{display:grid;grid-template-columns:360px 260px 1fr;align-items:center;padding:0 var(--q-space-3);height:calc(100% / 9);border-bottom:var(--q-rule-decorative);font-size:var(--q-fs-sm)}
+.row:last-child{border-bottom:0}
+.row.h{color:var(--q-text-3);font-family:var(--q-font-mono);font-size:var(--q-fs-xs);letter-spacing:var(--q-tracking-label);text-transform:uppercase}
+.st{display:flex;align-items:center;gap:12px;font-family:var(--q-font-mono);font-size:var(--q-fs-xs);letter-spacing:.08em;text-transform:uppercase}
+.m{width:12px;height:12px;border:2px solid currentColor;display:inline-block}
+.ok{color:var(--q-pos)} .ok .m{background:currentColor}
+.pa{color:var(--q-warn)} .pa .m{background:linear-gradient(90deg,currentColor 50%,transparent 50%)}
+.name{font-weight:var(--q-weight-medium);font-size:var(--q-fs-md)}
+.ev{color:var(--q-text-2)}
+footer{margin-top:var(--q-space-3);display:flex;justify-content:space-between;color:var(--q-text-3);font-size:var(--q-fs-xs);font-family:var(--q-font-mono)}
+</style></head><body><div class="w">
+<header><div><div class="label">Roadmap do MVP · estado em 06/11/2026</div>
+<h1>Motor pequeno, correto e verificável. Cada etapa com evidência no repositório.</h1></div>
+<svg class="logo" viewBox="-2 -2 182 28" role="img" aria-label="QANTIR" fill="none" stroke-width="2" stroke-linejoin="miter"><g stroke="currentColor"><circle cx="12" cy="11" r="10"/><path d="M38 21L49 1L60 21M43 14H55"/><path d="M74 21V1L94 21V1"/><path d="M106 1H128M117 1V21"/><path d="M142 1V21"/><path d="M156 21V1H168A5.5 5.5 0 0 1 168 12H156M167 12L176 21"/></g><path d="M15.5 14.5L23 23" stroke="#5AA9E6"/></svg></header>
+<div class="grid">
+<div class="row h"><span>Etapa</span><span>Estado</span><span>Evidência e limite</span></div>
+<div class="row"><span class="name">F0 — contratos causais</span><span class="st ok"><i class="m"></i>Concluída (sintético)</span><span class="ev">Snapshot, disponibilidade temporal e universo datado testados.</span></div>
+<div class="row"><span class="name">F1 — motor e replay</span><span class="st ok"><i class="m"></i>Concluída (sintético)</span><span class="ev">Quatro decisões mensais, livro, NAV e replay independente.</span></div>
+<div class="row"><span class="name">F2 — protocolo e auditoria</span><span class="st ok"><i class="m"></i>Concluída (sintético)</span><span class="ev">Fixture com vazamento é rejeitada pela auditoria.</span></div>
+<div class="row"><span class="name">F2 — controles</span><span class="st ok"><i class="m"></i>Concluída (sintético)</span><span class="ev">cash e equal_weight com identidade e replay próprios.</span></div>
+<div class="row"><span class="name">F2 — custos</span><span class="st ok"><i class="m"></i>Concluída (sintético)</span><span class="ev">Nove cenários; monotonicidade condicional a fills comparáveis.</span></div>
+<div class="row"><span class="name">F2 — resumo descritivo</span><span class="st ok"><i class="m"></i>Concluída (sintético)</span><span class="ev">NAV incompleto impede retorno acumulado.</span></div>
+<div class="row"><span class="name">F2 — inferência e walk-forward</span><span class="st pa"><i class="m"></i>Parcial</span><span class="ev">Quatro ciclos fictícios não permitem significância.</span></div>
+<div class="row"><span class="name">F3/F4 — mercado brasileiro</span><span class="st pa"><i class="m"></i>Parcial</span><span class="ev">Falta fonte B3 auditada, universo histórico e validação fora da amostra.</span></div>
+
+</div>
+<footer><span>Todos os resultados são sintéticos e não demonstram desempenho na B3. Sem promessa de retorno.</span><span>QANTIR · proposta v0.1</span></footer>
+</div></body></html>

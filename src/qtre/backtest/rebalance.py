@@ -7,9 +7,11 @@ import json
 
 from qtre.calendar import formation_sessions
 from qtre.signals import momentum_12_2
+from qtre.signals.strategy import exposure_scale
 from qtre.universe import listed_members
 
-from . import F1Config, _Book, _affordable_fill, _quote, instant, money, run_f1
+from . import (F1Config, _Book, _affordable_fill, _quote, _resolve_strategy, _tag_strategy,
+               instant, money, run_f1)
 
 
 REBALANCE_MODEL = "synthetic-f1-two-formations-v3"
@@ -55,21 +57,25 @@ def _sell_quote(opening, quantity, config, position_quantity, cost_basis):
 
 
 def run_f1_two_formations(snapshot, *, first_decision_at: datetime,
-                          second_decision_at: datetime, config: F1Config = F1Config()):
+                          second_decision_at: datetime, config: F1Config = F1Config(),
+                          strategy=None):
     """Run the existing first formation, then sell and rebalance at the next month end."""
-    return run_f1_monthly(snapshot, decision_ats=(first_decision_at, second_decision_at), config=config)
+    return run_f1_monthly(snapshot, decision_ats=(first_decision_at, second_decision_at), config=config,
+                           strategy=strategy)
 
 
 def run_f1_monthly(snapshot, *, decision_ats, config: F1Config = F1Config(),
-                   control_id: str | None = None):
+                   control_id: str | None = None, strategy=None):
     """Run successive monthly decisions on one synthetic, continuously marked book."""
     decisions = tuple(decision_ats)
     if len(decisions) < 2:
         raise ValueError("monthly run requires at least two decisions")
     with localcontext(Context(prec=28)):
-        result = run_f1(snapshot, decision_at=decisions[0], config=config, control_id=control_id)
+        strategy = _resolve_strategy(strategy, control_id)
+        result = run_f1(snapshot, decision_at=decisions[0], config=config, control_id=control_id,
+                        strategy=strategy)
         for cycle_index, decision_at in enumerate(decisions[1:], 2):
-            result = _extend(snapshot, result, decision_at, config, cycle_index, control_id)
+            result = _extend(snapshot, result, decision_at, config, cycle_index, control_id, strategy)
         return result
 
 
@@ -82,7 +88,7 @@ def run_f2_control(snapshot, *, decision_ats, control_id: str,
                           control_id=control_id)
 
 
-def _extend(snapshot, first, second_decision_at, config, cycle_index, control_id):
+def _extend(snapshot, first, second_decision_at, config, cycle_index, control_id, strategy):
     snapshot.check_as_of(second_decision_at)
     config.validate()
     first_decision_at = datetime.fromisoformat(first["manifest"]["decision_at"])
@@ -151,7 +157,8 @@ def _extend(snapshot, first, second_decision_at, config, cycle_index, control_id
     if formation_nav["status"] != "COMPLETE":
         raise ValueError("monthly formation has incomplete NAV")
     signals = (() if control_id == "cash" else
-               momentum_12_2(snapshot, decision_at=second_decision_at, formation_session=day))
+               (momentum_12_2 if strategy is None else strategy.generate_signal)(
+                   snapshot, decision_at=second_decision_at, formation_session=day))
     selected = sorted((s for s in signals if s.eligible),
                       key=(lambda s: s.instrument_id) if control_id == "equal_weight" else
                       (lambda s: (-s.score, s.instrument_id)))
@@ -164,7 +171,9 @@ def _extend(snapshot, first, second_decision_at, config, cycle_index, control_id
     else:
         portfolio_reason = "no_eligible" if control_id == "equal_weight" else "fewer_than_five_eligible"
         selected = []
-    weight = min(Decimal(1) / len(selected), config.max_name_weight) if selected else Decimal(0)
+    scale = (exposure_scale(strategy, snapshot, decision_at=second_decision_at,
+                            formation_session=day, selected=tuple(selected)) if selected else Decimal(1))
+    weight = min(scale / len(selected), config.max_name_weight) if selected else Decimal(0)
     eligible = {s.instrument_id: s for s in selected}
     bars = snapshot.available("bars", second_decision_at)
     formation_bars = {bar["instrument_id"]: bar for bar in bars if bar["session"] == day}
@@ -280,6 +289,7 @@ def _extend(snapshot, first, second_decision_at, config, cycle_index, control_id
         manifest["event_schema_version"] = 2
     if control_id is not None:
         manifest["model_id"] = f"synthetic-f2-{control_id}-v1"
+    _tag_strategy(manifest, strategy, control_id)
     del manifest["run_id"]
     manifest["run_id"] = sha256(json.dumps(manifest, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
     return dict(manifest=manifest, signals=first["signals"] + signals,

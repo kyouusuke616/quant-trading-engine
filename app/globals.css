@@ -1,0 +1,53 @@
+@import "tailwindcss";
+@import "../brand/tokens.css";
+@theme {
+  /* aliases Tailwind -> tokens QANTIR (nomes antigos preservados) */
+  --color-bg: var(--q-bg-0);
+  --color-card: var(--q-bg-1);
+  --color-tile: var(--q-bg-2);
+  --color-on: var(--q-accent-dim);
+  --color-fg: var(--q-text-1);
+  --color-fg2: var(--q-text-2);
+  --color-mut: var(--q-text-3);
+  --color-up: var(--q-pos);
+  --color-dn: var(--q-neg);
+  --color-warn: var(--q-warn);
+  --color-ac: var(--q-accent);
+  --color-line: var(--q-line);
+  --color-ctl: var(--q-text-3);
+  --font-sans: var(--q-font-sans);
+  --font-mono: var(--q-font-mono);
+  --radius-xl: 6px;
+  --radius-lg: 4px;
+  --radius-md: 4px;
+}
+body {
+  background: var(--q-bg-0);
+  color: var(--q-text-1);
+  font-family: var(--q-font-sans);
+  font-size: var(--q-fs-md);
+  font-weight: var(--q-weight-regular);
+  margin: 0;
+}
+h1,
+h2 {
+  font-weight: var(--q-weight-medium);
+}
+code,
+.num {
+  font-family: var(--q-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+button {
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 2px solid var(--q-accent);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
