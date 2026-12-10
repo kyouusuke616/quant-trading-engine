@@ -61,18 +61,26 @@ def fig_nav() -> str:
                 y = H - B - (H - T - B) * (float(v) - lo) / (hi - lo)
                 seg.append(f"{x:.1f},{y:.1f}")
             elif seg:
-                body.append(f'<polyline fill="none" stroke="{PALETTE[i]}" stroke-width="2"{dash} points="{" ".join(seg)}"/>')
+                body.append(
+                    f'<polyline fill="none" stroke="{PALETTE[i]}" stroke-width="2"{dash} points="{" ".join(seg)}"/>'
+                )
                 seg = []
-        legend.append(f'<text x="{L + 8}" y="{T + 16 + 14 * i}" font-size="11" fill="{PALETTE[i]}">{escape(name)}</text>')
+        legend.append(
+            f'<text x="{L + 8}" y="{T + 16 + 14 * i}" font-size="11" fill="{PALETTE[i]}">{escape(name)}</text>'
+        )
     gaps = [k for k, (_, v) in enumerate(series["momentum (base costs)"]) if v is None]
     for k in gaps:
         x = L + (W - L - R) * k / (n - 1)
-        body.append(f'<line x1="{x:.1f}" x2="{x:.1f}" y1="{T}" y2="{H - B}" stroke="#999" stroke-dasharray="2 3"/>'
-                    f'<text x="{x + 4:.1f}" y="{H - B - 6}" font-size="10" fill="#555">NAV_INCOMPLETO (no mark, not zero)</text>')
+        body.append(
+            f'<line x1="{x:.1f}" x2="{x:.1f}" y1="{T}" y2="{H - B}" stroke="#999" stroke-dasharray="2 3"/>'
+            f'<text x="{x + 4:.1f}" y="{H - B - 6}" font-size="10" fill="#555">NAV_INCOMPLETO (no mark, not zero)</text>'
+        )
     first, last = series["cash control"][0][0], series["cash control"][-1][0]
-    body.append(f'<text x="{L}" y="{H - 22}" font-size="11">{first}</text>'
-                f'<text x="{W - R}" y="{H - 22}" font-size="11" text-anchor="end">{last}</text>'
-                f'<text x="{W // 2}" y="{H - 8}" font-size="11" text-anchor="middle">session (66 marks)</text>')
+    body.append(
+        f'<text x="{L}" y="{H - 22}" font-size="11">{first}</text>'
+        f'<text x="{W - R}" y="{H - 22}" font-size="11" text-anchor="end">{last}</text>'
+        f'<text x="{W // 2}" y="{H - 8}" font-size="11" text-anchor="middle">session (66 marks)</text>'
+    )
     return frame("Figure 1 — NAV per session", "".join(body + legend), lo, hi, "NAV (BRL)")
 
 
@@ -92,14 +100,22 @@ def fig_costs() -> str:
             x = L + gw * j + bw * (0.5 + i)
             h = (H - T - B) * v / hi
             fills = runs[s][c]["fills"]
-            body.append(f'<rect x="{x:.1f}" y="{H - B - h:.1f}" width="{bw:.1f}" height="{h:.1f}" fill="{PALETTE[i]}"/>'
-                        f'<text x="{x + bw / 2:.1f}" y="{H - B - h - 4:.1f}" font-size="10" text-anchor="middle">{v:.2f} ({fills} fills)</text>')
+            body.append(
+                f'<rect x="{x:.1f}" y="{H - B - h:.1f}" width="{bw:.1f}" height="{h:.1f}" fill="{PALETTE[i]}"/>'
+                f'<text x="{x + bw / 2:.1f}" y="{H - B - h - 4:.1f}" font-size="10" text-anchor="middle">{v:.2f} ({fills} fills)</text>'
+            )
         b = report["scenarios_bps"][c]
-        body.append(f'<text x="{L + gw * (j + .5):.1f}" y="{H - 30}" font-size="11" text-anchor="middle">{c}: spread {b["half_spread"]} / slip {b["slippage"]} / fee {b["fees"]} bps</text>')
-    body.append(f'<text x="{L + 8}" y="{T + 16}" font-size="11" fill="{PALETTE[0]}">momentum</text>'
-                f'<text x="{L + 8}" y="{T + 30}" font-size="11" fill="{PALETTE[1]}">equal_weight</text>'
-                f'<text x="{W // 2}" y="{H - 10}" font-size="10" text-anchor="middle">identical bars: momentum and equal_weight selected the same names on this fixture</text>')
-    return frame("Figure 2 — total execution cost by scenario", "".join(body), 0, hi, "total cost (BRL)")
+        body.append(
+            f'<text x="{L + gw * (j + 0.5):.1f}" y="{H - 30}" font-size="11" text-anchor="middle">{c}: spread {b["half_spread"]} / slip {b["slippage"]} / fee {b["fees"]} bps</text>'
+        )
+    body.append(
+        f'<text x="{L + 8}" y="{T + 16}" font-size="11" fill="{PALETTE[0]}">momentum</text>'
+        f'<text x="{L + 8}" y="{T + 30}" font-size="11" fill="{PALETTE[1]}">equal_weight</text>'
+        f'<text x="{W // 2}" y="{H - 10}" font-size="10" text-anchor="middle">identical bars: momentum and equal_weight selected the same names on this fixture</text>'
+    )
+    return frame(
+        "Figure 2 — total execution cost by scenario", "".join(body), 0, hi, "total cost (BRL)"
+    )
 
 
 def fig_final_nav() -> str:
@@ -114,19 +130,33 @@ def fig_final_nav() -> str:
         bw = gw / 2
         x = L + gw * j + bw / 2
         y = H - B - (H - T - B) * (vals[s] - lo) / (hi - lo)
-        body.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{bw:.1f}" height="{H - B - y:.1f}" fill="{PALETTE[0]}"/>'
-                    f'<text x="{x + bw / 2:.1f}" y="{y - 4:.1f}" font-size="11" text-anchor="middle">{vals[s]:,.2f}</text>'
-                    f'<text x="{x + bw / 2:.1f}" y="{H - 38}" font-size="11" text-anchor="middle">{s}</text>')
+        body.append(
+            f'<rect x="{x:.1f}" y="{y:.1f}" width="{bw:.1f}" height="{H - B - y:.1f}" fill="{PALETTE[0]}"/>'
+            f'<text x="{x + bw / 2:.1f}" y="{y - 4:.1f}" font-size="11" text-anchor="middle">{vals[s]:,.2f}</text>'
+            f'<text x="{x + bw / 2:.1f}" y="{H - 38}" font-size="11" text-anchor="middle">{s}</text>'
+        )
     yc = H - B - (H - T - B) * (cash - lo) / (hi - lo)
-    body.append(f'<line x1="{L}" x2="{W - R}" y1="{yc:.1f}" y2="{yc:.1f}" stroke="{PALETTE[1]}" stroke-dasharray="5 3"/>'
-                f'<text x="{L + 8}" y="{yc - 5:.1f}" font-size="11" fill="{PALETTE[1]}">cash control {cash:,.2f}</text>'
-                f'<text x="{W // 2}" y="{H - 10}" font-size="10" text-anchor="middle">fills differ across scenarios (NOT_COMPARABLE_EXECUTION_CHANGED): not a monotonic cost curve; axis does not start at 0</text>')
-    return frame("Figure 3 — final NAV of momentum by cost scenario", "".join(body), lo, hi, "final NAV (BRL)")
+    body.append(
+        f'<line x1="{L}" x2="{W - R}" y1="{yc:.1f}" y2="{yc:.1f}" stroke="{PALETTE[1]}" stroke-dasharray="5 3"/>'
+        f'<text x="{L + 8}" y="{yc - 5:.1f}" font-size="11" fill="{PALETTE[1]}">cash control {cash:,.2f}</text>'
+        f'<text x="{W // 2}" y="{H - 10}" font-size="10" text-anchor="middle">fills differ across scenarios (NOT_COMPARABLE_EXECUTION_CHANGED): not a monotonic cost curve; axis does not start at 0</text>'
+    )
+    return frame(
+        "Figure 3 — final NAV of momentum by cost scenario",
+        "".join(body),
+        lo,
+        hi,
+        "final NAV (BRL)",
+    )
 
 
 def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
-    for name, svg in (("fig1_nav.svg", fig_nav()), ("fig2_costs.svg", fig_costs()), ("fig3_final_nav.svg", fig_final_nav())):
+    for name, svg in (
+        ("fig1_nav.svg", fig_nav()),
+        ("fig2_costs.svg", fig_costs()),
+        ("fig3_final_nav.svg", fig_final_nav()),
+    ):
         (OUT / name).write_text(svg, encoding="utf-8")
         print(OUT / name)
     return 0
