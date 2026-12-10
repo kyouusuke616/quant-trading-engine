@@ -8,13 +8,21 @@ import "../globals.css";
 export const metadata = { title: "QTRE" };
 export const generateStaticParams = () => routing.locales.map((locale) => ({ locale }));
 
-export default async function Layout({ children, params }: { children: ReactNode; params: Promise<{ locale: string }> }) {
+export default async function Layout({
+  children,
+  params,
+}: {
+  children: ReactNode;
+  params: Promise<{ locale: string }>;
+}) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
   return (
     <html lang={locale === "en" ? "en" : "pt-BR"}>
-      <body><NextIntlClientProvider>{children}</NextIntlClientProvider></body>
+      <body>
+        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+      </body>
     </html>
   );
 }

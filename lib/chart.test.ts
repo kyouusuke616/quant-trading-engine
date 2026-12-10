@@ -2,7 +2,15 @@ import { describe, expect, it } from "vitest";
 import { indexFromX, navSummary, stepIndex } from "./chart";
 import type { NavRow } from "./types";
 
-const row = (nav: string | null): NavRow => ({ session: "s", status: "", cash_brl: null, positions_value_brl: null, nav_brl: nav, receivable_brl: null, missing_marks: [] });
+const row = (nav: string | null): NavRow => ({
+  session: "s",
+  status: "",
+  cash_brl: null,
+  positions_value_brl: null,
+  nav_brl: nav,
+  receivable_brl: null,
+  missing_marks: [],
+});
 
 describe("indexFromX", () => {
   it("clampa e mapeia as pontas (linha)", () => {
