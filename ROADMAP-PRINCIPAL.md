@@ -47,7 +47,7 @@ nenhum item demonstra desempenho B3.
 - [x] Snapshot de dados versionado com manifesto e hashes (`src/qtre/data/snapshot.py`, `contrato-snapshot-v2.md`)
 - [x] Gerador de dados sintéticos sem rede (`examples/generate_*fixture*.py`)
 - [x] CI no GitHub Actions (`.github/workflows/quant-validation.yml`, Python 3.10 e 3.14)
-- [~] CI verde na linha integrada atual — último run hospedado verificado é de `93d8dd9`; push da branch dispara novo run, resultado a conferir
+- [x] CI verde na linha integrada atual — run `Quant validation` de `main` @ `185daaa` concluído com sucesso (verificado via `gh api` em 10/12/2026)
 - [~] Download de preços — só sondagem exploratória (`src/qtre/data/yfinance_probe.py`), fora do backtest causal; download real bloqueado pelo gate de fonte B3
 - [x] Pipeline de dados reproduzível com **data de coleta registrada** (`src/qtre/data/pipeline.py`; `collected_at` no manifesto)
 - [x] `make data`: gera e valida (sem NaN/vazio, datas ordenadas, sem duplicatas, hashes) — `tools/qtre_data.py`, `tests/test_data_pipeline.py`; `make data` → `DATA OK: 6 bars`; `make check` → 162 testes; `make core-test` → 145 testes (09/12/2026)
@@ -154,7 +154,7 @@ nenhum item demonstra desempenho B3.
 **Auditabilidade (plano v1 — `plano-integracao-lacunas-qtre-v1.md`)**
 
 - [x] Plano e revisões publicados (`docs/reviews/`)
-- [ ] E1 — trilha de decisão (pode começar no sintético)
+- [~] E1 — trilha de decisão: contrato E1a escrito (`docs/contrato-trilha-decisao-v1.md`, sem testes); falta E1b (captura, replay e contraprovas)
 - [ ] E2 — gate de qualidade da fonte (acompanha F3)
 - [ ] E3 — impacto de revisões (depende de versões de fonte)
 - [ ] E4 — proteção da janela final (antes de abrir o teste final)

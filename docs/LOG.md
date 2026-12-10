@@ -21,3 +21,9 @@ Três linhas por semana: o que ficou pronto, o que quebrou, o que corta ou adia.
 - **Pendente:** ligar estratégias ao motor F1 (seleção/manifesto por `strategy_id`) e rodar em ≥ 2 ativos reais com custos — bloqueado por F3.
 - **Corta/adia:** sem ajuste por ações corporativas no z-score v1.
 - **Atualização:** estratégias ligadas ao motor F1 (`strategy=`; default inalterado, `run_id` idêntico); reversão na fixture: 0 ordens, só mecânica validada; `tests/test_f2_strategy_engine.py`.
+
+## Item 3 — pendências independentes de dados (10/12/2026)
+
+- **Pronto:** CI hospedado de `main` @ `185daaa` verde; localmente `make check` → 198 testes e `make core-test` → 181 OK; contrato E1a da trilha de decisão (`docs/contrato-trilha-decisao-v1.md`), só documento, sem testes.
+- **Pendente:** E1b (captura em `src/qtre/backtest/`, replay e contraprovas); semanas 2, 5–8 do LOG não registradas; relatório e README finais.
+- **Corta/adia:** EWMA/GARCH ficam sem implementação até aprovação explícita de escopo (mudança de estratégia/lógica financeira).
