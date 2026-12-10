@@ -109,7 +109,7 @@ nenhum item demonstra desempenho B3.
 - [x] Mapa de sensibilidade de parâmetros: REGION / ISOLATED / FAIL (`sensitivity_map`); falta rodar em grade real
 - [x] Deflated Sharpe Ratio com N contado (`src/qtre/validation/inference.py`, oráculo manual); falta aplicar a retornos reais
 - [x] Bootstrap circular em blocos com seed (`block_bootstrap_ci`); limites: dependência fraca, amostra curta não é corrigida
-- [x] Estratégia EWMA de baixa volatilidade + `vol_target_exposure` (escopo aprovado 10/12/2026; `src/qtre/signals/ewma.py`, `docs/preregistro-volatilidade-ewma-v1.md`); a escala de exposição não está ligada ao motor (exige nova aprovação)
+- [x] Estratégia EWMA de baixa volatilidade + `vol_target_exposure` (escopo aprovado 10/12/2026; `src/qtre/signals/ewma.py`, `docs/preregistro-volatilidade-ewma-v1.md`); `EwmaVolTarget` liga a escala de exposição ao motor via método opcional `exposure_scale` (aprovado 10/12/2026)
 - [x] GARCH — **cortado** por decisão do usuário (10/12/2026)
 - [~] Veredito numérico (`verdict`): critérios aprovados e pré-registrados (`docs/criterios-veredito-f6-v1.md`); falta aplicar a dados reais; no sintético devolve sempre `INCONCLUSIVO_SINTETICO`
 

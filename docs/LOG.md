@@ -24,7 +24,7 @@ Três linhas por semana: o que ficou pronto, o que quebrou, o que corta ou adia.
 
 ## Semana 6 — Robustez e múltiplos testes (10/12/2026)
 
-- **Pronto:** `inference.py` (DSR com N contado, bootstrap circular em blocos com seed) e `selection.py` (registro de tentativas com hash, mapa de sensibilidade, veredito numérico); `tests/test_f6_robustness.py` com oráculos manuais; `make core-test` → 196 testes OK.
+- **Pronto:** `inference.py` (DSR com N contado, bootstrap circular em blocos com seed) e `selection.py` (registro de tentativas com hash, mapa de sensibilidade, veredito numérico); `tests/test_f6_robustness.py` com oráculos manuais; `make core-test` → 199 testes OK.
 - **Pendente:** nada foi aplicado a retornos reais (F3 bloqueado); `make check` não rodado (sem `.venv`); critérios do veredito aprovados e pré-registrados (`criterios-veredito-f6-v1.md`); custos 1x–3x já existiam e não foram integrados ao veredito.
-- **Atualização:** EWMA aprovada e implementada (`signals/ewma.py`, `tests/test_f6_ewma.py`, pré-registro v1): ranking de baixa volatilidade pelo motor F1 + `vol_target_exposure` auxiliar, ainda não ligada ao motor.
-- **Corta/adia:** GARCH cortado (decisão do usuário); escala de exposição no motor adiada (exige nova aprovação de escopo).
+- **Atualização:** EWMA aprovada e implementada (`signals/ewma.py`, `tests/test_f6_ewma.py`, pré-registro v1): ranking de baixa volatilidade pelo motor F1 + `EwmaVolTarget`: escala de exposição ligada ao motor (método opcional `exposure_scale`; padrão inalterado).
+- **Corta/adia:** GARCH cortado (decisão do usuário).

@@ -6,7 +6,7 @@ the recursion and sqrt; inputs come from Decimal closes and are finite-checked.
 
 from dataclasses import dataclass
 from datetime import datetime
-from decimal import Context, Decimal, localcontext
+from decimal import ROUND_DOWN, Context, Decimal, localcontext
 from math import isfinite, sqrt
 
 from qtre.calendar import formation_sessions
@@ -77,3 +77,42 @@ class EwmaLowVolatility:
                 results.append(Signal(instrument, decision_at, formation, latest, score,
                                       score is not None, reason, keys))
             return tuple(sorted(results, key=lambda s: s.instrument_id))
+
+
+@dataclass(frozen=True)
+class EwmaVolTarget:
+    """Low-volatility ranking (as EwmaLowVolatility) plus portfolio risk targeting.
+
+    Exposure scale = vol_target_exposure(EWMA vol of the equal-weighted selected
+    basket over the same window, target_annual), floored to 4 decimals, <= 1.
+    """
+    window: int = 60
+    lam: float = 0.94
+    target_annual: float = 0.10
+    strategy_id: str = "ewma_vol_target"
+
+    def __post_init__(self) -> None:
+        EwmaLowVolatility(self.window, self.lam)
+        if not (isfinite(self.target_annual) and self.target_annual > 0):
+            raise ValueError("target_annual must be finite and positive")
+
+    def generate_signal(self, snapshot: Snapshot, *, decision_at: datetime,
+                        formation_session: str | None = None) -> tuple[Signal, ...]:
+        return EwmaLowVolatility(self.window, self.lam).generate_signal(
+            snapshot, decision_at=decision_at, formation_session=formation_session)
+
+    def exposure_scale(self, snapshot: Snapshot, *, decision_at: datetime,
+                       formation_session: str | None, selected: tuple[Signal, ...]) -> Decimal:
+        with localcontext(Context(prec=28)):
+            past = formation_sessions(snapshot, decision_at, formation_session)
+            days = [r["session"] for r in past[-self.window:]]
+            bars = {(r["instrument_id"], r["session"]): float(r["close"])
+                    for r in snapshot.available("bars", decision_at)}
+            series = [[bars[(s.instrument_id, d)] for d in days] for s in selected]
+            basket = [sum(c[i] / c[i - 1] - 1 for c in series) / len(series)
+                      for i in range(1, len(days))]
+            sigma = ewma_volatility(basket, self.lam)
+            if sigma == 0.0:
+                return Decimal(1)
+            raw = Decimal(repr(vol_target_exposure(sigma, self.target_annual)))
+            return max(raw.quantize(Decimal("0.0001"), rounding=ROUND_DOWN), Decimal("0.0001"))

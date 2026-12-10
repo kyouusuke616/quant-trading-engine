@@ -85,3 +85,68 @@ class EwmaTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class VolTargetEngineTests(unittest.TestCase):
+    def setUp(self):
+        from qtre.signals.ewma import EwmaVolTarget
+        self.cls = EwmaVolTarget
+        self.snapshot, self.decisions = four_cycles()
+
+    def _orders(self, strategy):
+        return run_f1_monthly(self.snapshot, decision_ats=self.decisions, strategy=strategy)
+
+    def test_scale_matches_manual_basket_oracle(self):
+        from decimal import ROUND_DOWN, Decimal
+        strategy = self.cls(window=30, target_annual=0.05)
+        decision = self.decisions[0]
+        signals = EwmaLowVolatility(30).generate_signal(self.snapshot, decision_at=decision)
+        selected = tuple(sorted((s for s in signals if s.eligible), key=lambda s: (-s.score, s.instrument_id))[:10])
+        past = [r["session"] for r in self.snapshot.payload["calendar"]["sessions"]
+                if _at(r["close_at"]) <= decision][-30:]
+        closes = {(r["instrument_id"], r["session"]): float(r["close"]) for r in self.snapshot.payload["bars"]}
+        basket = [sum(closes[(s.instrument_id, past[i])] / closes[(s.instrument_id, past[i - 1])] - 1
+                      for s in selected) / len(selected) for i in range(1, 30)]
+        var = basket[0] ** 2
+        for r in basket[1:]:
+            var = 0.94 * var + 0.06 * r * r
+        expected = Decimal(repr(min(1.0, 0.05 / (sqrt(var) * sqrt(252))))).quantize(Decimal("0.0001"), rounding=ROUND_DOWN)
+        got = strategy.exposure_scale(self.snapshot, decision_at=decision, formation_session=None,
+                                      selected=selected)
+        self.assertEqual(got, expected)
+        self.assertTrue(0 < got <= 1)
+
+    def test_high_target_equals_low_vol_ranking_and_low_target_shrinks_weights(self):
+        from decimal import Decimal
+        base = self._orders(EwmaLowVolatility(30))
+        loose = self._orders(self.cls(window=30, target_annual=1000.0))
+        tight = self._orders(self.cls(window=30, target_annual=0.001))
+        self.assertTrue(base["orders"])
+        self.assertEqual([o["target_weight"] for o in base["orders"]],
+                         [o["target_weight"] for o in loose["orders"]])
+        self.assertEqual(base["fills"], loose["fills"])
+        self.assertTrue(all(t["target_weight"] < b["target_weight"]
+                            for t, b in zip(tight["orders"], base["orders"]) if t["side"] == "buy"
+                            and b["side"] == "buy" and b["target_weight"] > Decimal(0)))
+        with TemporaryDirectory() as tmp:
+            root = write_f1_run(self.snapshot, tight, Path(tmp) / "vt")
+            self.assertEqual(replay_f1(root)["run_id"], tight["manifest"]["run_id"])
+            self.assertEqual(audit_f1_run(root)["status"], "VALID")
+        self.assertEqual(tight["manifest"]["strategy"]["params"],
+                         {"window": 30, "lam": 0.94, "target_annual": 0.001})
+
+    def test_invalid_scale_is_rejected(self):
+        from qtre.signals.strategy import exposure_scale
+
+        class Bad:
+            strategy_id = "bad"
+            params = {}
+
+            def generate_signal(self, *a, **k):
+                return ()
+
+            def exposure_scale(self, *a, **k):
+                return 1.5
+        with self.assertRaises(ValueError):
+            exposure_scale(Bad(), self.snapshot, decision_at=self.decisions[0],
+                           formation_session="x", selected=())

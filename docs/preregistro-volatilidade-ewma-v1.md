@@ -21,13 +21,21 @@ zero, estilo RiskMetrics: `s²_1 = r_1²`, `s²_t = λ s²_{t-1} + (1-λ) r_t²`
 `missing_window_close`; σ=0 → `zero_variance`; ambos inelegíveis. Float64
 (`math.sqrt`), convertido a `Decimal`.
 
-## Alvo de risco (função auxiliar, não ligada ao motor)
+## Alvo de risco (`EwmaVolTarget`, escopo aprovado em 10/12/2026)
 
-`vol_target_exposure(σ, alvo_anual, cap=1)` = `min(cap, alvo_anual / (σ·√252))`:
-fração da carteira investida para atingir a volatilidade anual alvo, com teto
-sem alavancagem. **Não altera pesos do motor**: a seleção (até 10, mínimo 5, por
-score) e os pesos iguais permanecem os do momentum. Ligar a escala de exposição
-ao motor muda sizing/caixa e exige nova aprovação de escopo.
+`exposure_scale = min(1, alvo_anual / (σ_cesta·√252))`, com σ_cesta a volatilidade
+EWMA (mesmo λ e janela) do retorno diário da cesta igualmente ponderada dos
+ativos selecionados; truncada a 4 casas (`ROUND_DOWN`, mínimo 0,0001); sem
+alavancagem (teto 1); σ_cesta=0 → escala 1. `alvo_anual=0,10` é o padrão da
+classe; qualquer outro valor é uma nova tentativa a registrar.
+
+Ligação ao motor: opcional. Uma estratégia com método `exposure_scale` tem o peso
+por ativo `min(escala/n, max_name_weight)`; sem o método (momentum, reversão,
+EWMA simples, controles) a escala é 1 e manifesto/`run_id` ficam idênticos. A
+seleção (até 10, mínimo 5, por score) e a execução na abertura seguinte não mudam;
+o caixa não investido permanece em caixa. A escala é calculada só com dados
+`available_at <= decision_at`. O replay reconstrói do que foi persistido
+(ordens com `target_weight`), então não reexecuta a estratégia.
 
 ## Limites
 
