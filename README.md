@@ -163,3 +163,8 @@ PYTHONPATH=src python3 -c 'from qtre import load_snapshot; print(load_snapshot("
 ```
 
 Regenere as fixtures com `python3 examples/generate_fixtures.py`, `generate_f1_fixture.py`, `generate_f1_rebalance_fixture.py` e `generate_f1_monthly_fixture.py`; cada um sobrescreve apenas seus próprios JSONs sintéticos em `examples/`. Falhas já corrigidas estão na [revisão de 2026-11-04](docs/revisao-f1-2026-11-04.md).
+
+## Créditos / Credits
+
+Ícones de alta/baixa (chevrons): [Icons8](https://icons8.com.br) — Chevron Up / Chevron Down.
+Trend icons (chevrons): [Icons8](https://icons8.com) — Chevron Up / Chevron Down.
