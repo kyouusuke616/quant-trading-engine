@@ -21,3 +21,9 @@ Três linhas por semana: o que ficou pronto, o que quebrou, o que corta ou adia.
 - **Pendente:** ligar estratégias ao motor F1 (seleção/manifesto por `strategy_id`) e rodar em ≥ 2 ativos reais com custos — bloqueado por F3.
 - **Corta/adia:** sem ajuste por ações corporativas no z-score v1.
 - **Atualização:** estratégias ligadas ao motor F1 (`strategy=`; default inalterado, `run_id` idêntico); reversão na fixture: 0 ordens, só mecânica validada; `tests/test_f2_strategy_engine.py`.
+
+## Semana 5 — Validação (09/12/2026)
+
+- **Pronto:** `walk_forward.py` (folds cronológicos com embargo e holdout reservado nunca lido, seleção só no treino com desempate determinístico, curva OOS única, `attempts` para N futuro, comparação IS vs. OOS); oráculo manual em `tests/test_f3_walk_forward.py`; `make core-test` → 186 testes OK.
+- **Pendente:** treino/validação/teste final em dados reais auditados e curva OOS por estratégia — bloqueado por F3; `make check` não rodado (sem ruff/.venv); módulo ainda não ligado ao motor F1 nem ao `comparative_report`.
+- **Corta/adia:** sem inferência (bootstrap, DSR) — fica na semana 6; resultado só mecânica, sem significância.

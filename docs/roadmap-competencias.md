@@ -97,8 +97,8 @@ nenhum item demonstra desempenho B3.
 - [x] Preparação ML: divisões temporais sintéticas com purga e testes de vazamento (`protocolo-ml-v1.md`, `test_ml_examples.py`)
 - [~] Walk-forward e inferência — método previsto; 4 ciclos sintéticos não permitem separação temporal útil
 - [ ] Separação treino/validação/teste final em dados reais auditados (janela final reservada)
-- [ ] Walk-forward: parâmetros na janela de treino, aplicados na seguinte, curva OOS única por estratégia
-- [ ] Comparação in-sample vs. out-of-sample documentada
+- [~] Walk-forward: mecânica implementada (`src/qtre/validation/walk_forward.py`: folds com embargo, holdout nunca lido, seleção só no treino, curva OOS costurada, tentativas contadas; `tests/test_f3_walk_forward.py`). Falta rodar por estratégia sobre retornos reais
+- [~] Comparação in-sample vs. out-of-sample: calculada pelo módulo (média IS, média OOS, diferença); documentação do resultado depende de dados reais
 
 **Pronto quando:** existe uma curva out-of-sample por estratégia e a diferença para o in-sample está documentada. **Bloqueado por dados (F3).**
 
