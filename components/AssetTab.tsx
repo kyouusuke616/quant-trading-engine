@@ -183,7 +183,7 @@ export function AssetTab() {
               </span>
             </div>
             <p className="text-[13px] text-mut">
-              {t("lastClose")}: {data.last_date} · {data.exchange}
+              {t("lastClose")}: {dateFmt(locale, data.last_date)} · {data.exchange}
             </p>
           </header>
           <Card>
@@ -192,7 +192,7 @@ export function AssetTab() {
                 label={t2("range")}
                 value={range}
                 onChange={pickRange}
-                options={RANGES.map((r) => ({ id: r, text: r }))}
+                options={RANGES.map((r) => ({ id: r, text: t(`period.${r}`) }))}
               />
               <Segmented
                 label={t2("type")}
