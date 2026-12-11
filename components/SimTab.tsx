@@ -8,6 +8,7 @@ import { nf, pct, tone } from "@/lib/format";
 import { navSummary } from "@/lib/chart";
 import { checkField } from "@/lib/validate";
 import { CopyValue } from "./CopyValue";
+import { TrendIcon } from "./TrendIcon";
 
 const GROUPS = [
   { id: "costs", fields: ["half_spread_bps", "slippage_bps", "fees_bps"] },
@@ -234,7 +235,7 @@ export function SimTab({ active = true }: { active?: boolean }) {
                 <b className={`block ${sum ? tone(sum.ret) : ""}`}>
                   {sum ? (
                     <>
-                      <span aria-hidden="true">{sum.ret > 0 ? "▲ " : sum.ret < 0 ? "▼ " : ""}</span>
+                      {sum.ret > 0 ? <TrendIcon dir="up" /> : sum.ret < 0 ? <TrendIcon dir="down" /> : null}{sum.ret !== 0 ? " " : ""}
                       {pct(locale, sum.ret)}
                     </>
                   ) : (

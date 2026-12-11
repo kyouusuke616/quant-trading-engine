@@ -9,6 +9,7 @@ import { api, type Ticker } from "@/lib/types";
 import { compact, dateFmt, nf, pct, serverText, tone } from "@/lib/format";
 import { Segmented } from "./Segmented";
 import { annualize, annualizedVol, maxDrawdown, yearsBetween } from "@/lib/returns";
+import { TrendIcon } from "./TrendIcon";
 import { parseRange, parseRecent, RANGES, setQueryParam, type Range } from "@/lib/urlstate";
 
 const RETURN_KEYS = ["1M", "3M", "YTD", "1Y", "3Y", "5Y"] as const;
@@ -170,7 +171,13 @@ export function AssetTab() {
             <div className="text-[34px] font-semibold">
               {fmt(data.price)} <span className="text-sm text-mut">{data.currency}</span>{" "}
               <span className={`ml-2 text-lg ${tone(data.change)}`}>
-                <span aria-hidden="true">{data.change > 0 ? "▲" : data.change < 0 ? "▼" : "■"} </span>
+                {data.change > 0 ? (
+                  <TrendIcon dir="up" />
+                ) : data.change < 0 ? (
+                  <TrendIcon dir="down" />
+                ) : (
+                  <span aria-hidden="true">■</span>
+                )}{" "}
                 {data.change > 0 ? "+" : ""}
                 {fmt(data.change)} {pct(locale, data.change_pct)}
               </span>
