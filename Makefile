@@ -5,7 +5,10 @@ export OMP_NUM_THREADS := 1
 export OPENBLAS_NUM_THREADS := 1
 export MKL_NUM_THREADS := 1
 
-.PHONY: report panel setup core-test test lint format-check config-check codex-check check experiment benchmark data
+.PHONY: all report panel setup core-test test lint format-check config-check codex-check check experiment benchmark data
+# Reproduz figuras do relatorio e o experimento sintetico; so biblioteca padrao (sem .venv).
+all: report
+	$(MAKE) experiment DEV_PYTHON="$(PYTHON)"
 report:
 	$(PYTHON) tools/build_report_figures.py
 panel:

@@ -32,6 +32,7 @@ def _series(values, minimum: int = 3) -> list[float]:
 
 
 def mean_stat(values: list[float]) -> float:
+    """Arithmetic mean of a non-empty series."""
     return sum(values) / len(values)
 
 

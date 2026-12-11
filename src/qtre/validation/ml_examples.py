@@ -31,6 +31,7 @@ def _add_months(value: datetime, count: int) -> datetime:
 
 @dataclass(frozen=True)
 class Factor:
+    """Identifier-keyed named factor value available at a decision time."""
     instrument_id: str
     name: str
     value: Decimal
@@ -66,6 +67,7 @@ def factor_as_of(candidates: tuple[Factor, ...], decision_at: datetime) -> Facto
 
 @dataclass(frozen=True)
 class Label:
+    """Forward-return label with the start of its horizon (used for purging)."""
     value: Decimal  # proposed simple total return, dimensionless
     horizon_start: datetime
     horizon_end: datetime
@@ -88,6 +90,7 @@ class Label:
 
 @dataclass(frozen=True)
 class Example:
+    """Supervised example for one instrument at one decision time."""
     instrument_id: str
     decision_at: datetime
     factors: tuple[Factor, ...]
@@ -106,6 +109,7 @@ class Example:
 
 @dataclass(frozen=True)
 class TemporalSplit:
+    """Chronological train/validation boundaries."""
     train_start: datetime
     validation_start: datetime
     validation_end: datetime
@@ -126,6 +130,7 @@ class TemporalSplit:
 
 @dataclass(frozen=True)
 class SplitManifest:
+    """Examples assigned to the train and validation sets after purging."""
     train: tuple[tuple[str, datetime], ...]
     validation: tuple[tuple[str, datetime], ...]
     final_reserved: tuple[tuple[str, datetime], ...]

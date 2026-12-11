@@ -33,10 +33,12 @@ def _svg(title: str, series: dict, y_label: str) -> str:
 
 
 def equity_curve_svg(nav) -> str:
+    """Return an SVG line chart of net NAV marks."""
     return _svg("Equity curve (net NAV, BRL)", {"net NAV": _navs(nav)}, "BRL")
 
 
 def drawdown_svg(nav) -> str:
+    """Return an SVG line chart of drawdown from the running NAV peak."""
     return _svg("Drawdown", {"drawdown": drawdown_series(nav)}, "fraction")
 
 
@@ -50,6 +52,7 @@ def gross_vs_net_svg(net_nav, costs_cumulative) -> str:
 
 
 def write_charts(directory, nav) -> list[Path]:
+    """Write equity_curve.svg and drawdown.svg into ``directory`` and return their paths."""
     root = Path(directory)
     root.mkdir(parents=True, exist_ok=True)
     out = []

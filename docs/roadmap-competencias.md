@@ -74,9 +74,9 @@ nenhum item demonstra desempenho B3.
 - [x] Teste de monotonicidade (mais custo, menos retorno líquido), condicional a fills e agenda comparáveis
 - [x] Resumo descritivo F2: custos, cobertura; NAV incompleto impede retorno acumulado (`src/qtre/validation/summary.py`)
 - [~] Métricas: protocolo prevê retorno acumulado líquido, drawdown máximo e duração, giro, exposição — implementação ausente em `src/`
-- [ ] Retorno anualizado, volatilidade, Sharpe (frequência e taxa livre de risco explícitas, NAV completo e alinhado; rejeitar não finitos)
-- [ ] Testes de métricas com série pequena calculada à mão
-- [ ] Gráficos: curva de capital, drawdown, bruto vs. líquido
+- [x] Retorno anualizado, volatilidade, Sharpe (`src/qtre/validation/metrics.py`)
+- [x] Testes de métricas com série pequena calculada à mão (`tests/test_f3_metrics.py`)
+- [x] Gráficos (`src/qtre/validation/charts.py`, `report/figures`)
 
 **Pronto quando:** com custo zero o retorno bate com o manual e a métrica de drawdown/Sharpe tem teste exato.
 
@@ -129,11 +129,11 @@ nenhum item demonstra desempenho B3.
 
 - [x] README existente (`README.md`) e documentação Codex (`docs/codex/`)
 - [~] Benchmark serial do F1 (`examples/benchmark_f1.py`) — base para comparação futura
-- [ ] README final: o que é, instalar, reproduzir, resultado resumido, limitações
-- [ ] `make all` reproduz tabelas e gráficos do relatório
+- [x] README final (EN/PT; sintético, sem alegar rentabilidade)
+- [x] `make all` reproduz figuras e experimento sintético (exit 0 em clone limpo)
 - [ ] Revisão de nomes, docstrings e cobertura das partes críticas
-- [ ] Teste de clone limpo (`git clone` + `make all`)
-- [ ] Versão curta (3 linhas) para currículo/LinkedIn
+- [x] Teste de clone limpo: `make all` exit 0 e `make core-test` 219 OK (clone + diff não commitado)
+- [x] Versão curta (`docs/resumo-curto.md`)
 - [ ] *Opcional:* núcleo C++ com testes de paridade exatos (saída idêntica ao Python)
 
 ## Trilha exclusiva do QTRE (não existe no roadmap de 8 semanas)
@@ -153,7 +153,7 @@ nenhum item demonstra desempenho B3.
 **Auditabilidade (plano v1 — `plano-integracao-lacunas-qtre-v1.md`)**
 
 - [x] Plano e revisões publicados (`docs/reviews/`)
-- [ ] E1 — trilha de decisão (pode começar no sintético)
+- [~] E1 — trilha de decisão: módulo `src/qtre/reporting/decision_trail.py` com hash encadeado e 8 testes (`docs/trilha-decisao-e1-v1.md`); falta ligar ao motor (E1b), cobrir fills/ledger/NAV
 - [ ] E2 — gate de qualidade da fonte (acompanha F3)
 - [ ] E3 — impacto de revisões (depende de versões de fonte)
 - [ ] E4 — proteção da janela final (antes de abrir o teste final)
