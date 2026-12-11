@@ -21,6 +21,7 @@ class WalkForwardError(ValueError):
 
 @dataclass(frozen=True)
 class Fold:
+    """One walk-forward fold with half-open train and test index ranges."""
     index: int
     train: tuple[int, int]  # [start, end)
     test: tuple[int, int]   # [start, end)

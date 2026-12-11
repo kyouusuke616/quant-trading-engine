@@ -7,6 +7,7 @@ from . import audit_f1_run
 
 
 def main():
+    """Command-line entry point: audit a persisted F1 run directory."""
     parser = argparse.ArgumentParser(description="Audit a persisted F1 run")
     parser.add_argument("directory", help="directory containing manifest.json")
     args = parser.parse_args()
