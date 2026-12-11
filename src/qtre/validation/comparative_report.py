@@ -212,6 +212,7 @@ def report_table(report: dict) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Command-line entry point for the persisted F2 comparative report."""
     parser = argparse.ArgumentParser(description="Read a persisted F2 comparative report")
     parser.add_argument("directory", help="directory containing sensitivity.json and nine runs")
     parser.add_argument("--format", choices=("json", "table"), default="table")

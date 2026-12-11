@@ -37,6 +37,7 @@ def period_returns(nav) -> list[Decimal]:
 
 
 def cumulative_return(nav) -> Decimal:
+    """Simple cumulative return from the first to the last NAV mark."""
     values = _navs(nav)
     return values[-1] / values[0] - 1
 
@@ -67,6 +68,7 @@ def max_drawdown(nav) -> dict:
 
 
 def drawdown_series(nav) -> list[Decimal]:
+    """Drawdown (value / running peak - 1) at each NAV mark."""
     values = _navs(nav)
     peak, out = values[0], []
     for value in values:
