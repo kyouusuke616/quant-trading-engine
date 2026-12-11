@@ -2,6 +2,7 @@
 import { Q } from "@/lib/theme";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
+import { TrendIcon } from "./TrendIcon";
 import { axisTicks, indexFromX, stepIndex } from "@/lib/chart";
 
 export type Point = { label: string; value: number | null; extra?: string };
@@ -110,7 +111,7 @@ export function Chart({
       g.textAlign = k === 0 ? "left" : k === a.length - 1 ? "right" : "center";
       g.fillText(points[i]!.label.slice(0, 10), k === 0 ? 0 : k === a.length - 1 ? W - pad : X(i), H - 3);
     });
-    // marcador de tendência no último ponto: ▲ alta / ▼ baixa (forma, não só cor)
+    // marcador de tendência no último ponto: ⌃ alta / ⌄ baixa (forma, não só cor)
     let li = -1;
     points.forEach((p, i) => {
       if (p.value != null) li = i;
@@ -120,19 +121,22 @@ export function Chart({
         my = Y(points[li]!.value!),
         up = col === Q.pos,
         ty = Math.max(2, Math.min(H - 20, up ? my - 18 : my + 6));
-      g.fillStyle = col;
+      // chevron (⌃/⌄), mesmo desenho dos ícones Icons8 usados na UI
+      g.strokeStyle = col;
+      g.lineWidth = 2.5;
+      g.lineCap = "round";
+      g.lineJoin = "round";
       g.beginPath();
       if (up) {
-        g.moveTo(mx, ty);
-        g.lineTo(mx - 5, ty + 10);
-        g.lineTo(mx + 5, ty + 10);
+        g.moveTo(mx - 5, ty + 8);
+        g.lineTo(mx, ty + 3);
+        g.lineTo(mx + 5, ty + 8);
       } else {
-        g.moveTo(mx, ty + 10);
-        g.lineTo(mx - 5, ty);
-        g.lineTo(mx + 5, ty);
+        g.moveTo(mx - 5, ty + 2);
+        g.lineTo(mx, ty + 7);
+        g.lineTo(mx + 5, ty + 2);
       }
-      g.closePath();
-      g.fill();
+      g.stroke();
     }
     const hp = hover != null ? points[hover] : undefined;
     if (hover != null && hp) {
@@ -206,7 +210,9 @@ export function Chart({
           : t("hover")}
       </div>
       <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-mut" data-testid="chart-legend">
-        <span>{trendUp ? "▲ " + t("trendUp") : "▼ " + t("trendDown")}</span>
+        <span>
+          <TrendIcon dir={trendUp ? "up" : "down"} /> {trendUp ? t("trendUp") : t("trendDown")}
+        </span>
         {compare && (
           <span>
             <span

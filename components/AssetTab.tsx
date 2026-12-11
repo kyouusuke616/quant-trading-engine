@@ -8,6 +8,7 @@ import { Card, KV } from "./Card";
 import { api, type Ticker } from "@/lib/types";
 import { compact, nf, pct, serverText, tone } from "@/lib/format";
 import { Segmented } from "./Segmented";
+import { TrendIcon } from "./TrendIcon";
 import { parseRange, parseRecent, RANGES, setQueryParam, type Range } from "@/lib/urlstate";
 
 const MONTHS: Record<string, number> = { "1M": 1, "3M": 3, "6M": 6, "1Y": 12, "3Y": 36, "5Y": 60 };
@@ -137,7 +138,7 @@ export function AssetTab() {
             <div className="text-[34px] font-semibold">
               {fmt(data.price)} <span className="text-sm text-mut">{data.currency}</span>{" "}
               <span className={`ml-2 text-lg ${tone(data.change)}`}>
-                <span aria-hidden="true">{data.change > 0 ? "▲" : data.change < 0 ? "▼" : "■"} </span>
+                {data.change > 0 ? <TrendIcon dir="up" /> : data.change < 0 ? <TrendIcon dir="down" /> : <span aria-hidden="true">■</span>}{" "}
                 {data.change > 0 ? "+" : ""}
                 {fmt(data.change)} {pct(locale, data.change_pct)}
               </span>
