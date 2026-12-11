@@ -34,7 +34,9 @@
    "YTD": "YTD",
    "1Y": "1Y",
    "3Y": "3Y",
-   "5Y": "5Y"
+   "5Y": "5Y",
+   "6M": "6M",
+   "Max": "Max"
   },
   "returnsFromTo": "Base: close of {from} → {to}",
   "basisLabel": "Return basis",

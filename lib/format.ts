@@ -31,3 +31,11 @@ export function serverText(locale: string, s: string): string {
   for (const [pt, en] of EN) if (s.startsWith(pt)) return en + s.slice(pt.length);
   return s;
 }
+/** Data ISO (aaaa-mm-dd) → formato do idioma (pt: dd/mm/aaaa). Entrada inválida volta intacta. */
+export const dateFmt = (locale: string, iso: string) => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  if (!m) return iso;
+  return new Intl.DateTimeFormat(locale === "en" ? "en-US" : "pt-BR", { timeZone: "UTC" }).format(
+    new Date(Date.UTC(+m[1]!, +m[2]! - 1, +m[3]!)),
+  );
+};

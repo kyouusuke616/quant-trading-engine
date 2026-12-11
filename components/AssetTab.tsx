@@ -6,7 +6,7 @@ import { CandleChart } from "./CandleChart";
 import { Gauge } from "./Gauge";
 import { Card, KV } from "./Card";
 import { api, type Ticker } from "@/lib/types";
-import { compact, nf, pct, serverText, tone } from "@/lib/format";
+import { compact, dateFmt, nf, pct, serverText, tone } from "@/lib/format";
 import { Segmented } from "./Segmented";
 import { annualize, annualizedVol, maxDrawdown, yearsBetween } from "@/lib/returns";
 import { parseRange, parseRecent, RANGES, setQueryParam, type Range } from "@/lib/urlstate";
@@ -226,7 +226,7 @@ export function AssetTab() {
                 />
               </div>
               <p className="mb-2 text-xs text-mut">
-                {t("returnsAsOf", { date: data.last_date })} ·{" "}
+                {t("returnsAsOf", { date: dateFmt(locale, data.last_date) })} ·{" "}
                 {t(basis === "total" ? "returnsKindTotal" : "returnsKindPrice")} ·{" "}
                 {t(kind === "ann" ? "returnsKindAnn" : "returnsKindCum")}
               </p>
@@ -246,7 +246,10 @@ export function AssetTab() {
                         v == null
                           ? t("returnsNAWhy")
                           : baseDate
-                            ? t("returnsFromTo", { from: baseDate, to: data.last_date })
+                            ? t("returnsFromTo", {
+                                from: dateFmt(locale, baseDate),
+                                to: dateFmt(locale, data.last_date),
+                              })
                             : undefined
                       }
                     >
@@ -271,7 +274,9 @@ export function AssetTab() {
                   );
                 })}
               </ul>
-              <h3 className="mb-1 mt-3 text-[13px] font-medium">{t("riskTitle", { range })}</h3>
+              <h3 className="mb-1 mt-3 text-[13px] font-medium">
+                {t("riskTitle", { range: t.has(`period.${range}`) ? t(`period.${range}`) : range })}
+              </h3>
               <KV
                 rows={[
                   [t("maxDD"), pct(locale, risk.dd), risk.dd != null && risk.dd < 0 ? "text-dn" : ""],
