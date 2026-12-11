@@ -20,6 +20,12 @@ CHART_URL = (
     "https://query1.finance.yahoo.com/v8/finance/chart/{symbol}.SA"
     "?range=10y&interval=1d"
 )
+BENCHMARK_SYMBOL = "^BVSP"
+BENCHMARK_NAME = "Ibovespa"
+BENCHMARK_URL = (
+    "https://query1.finance.yahoo.com/v8/finance/chart/%5EBVSP"
+    "?range=10y&interval=1d"
+)
 DATA_DIR = Path(__file__).parent / "data"
 CACHE_SECONDS = 60
 _cache: dict[str, tuple[float, dict]] = {}
@@ -77,6 +83,34 @@ def parse_chart(payload: dict) -> tuple[dict, list[tuple[date, float, float]]]:
     return meta, rows
 
 
+def fetch_benchmark(opener: Callable = urllib.request.urlopen) -> dict:
+    req = urllib.request.Request(BENCHMARK_URL, headers={"User-Agent": "Mozilla/5.0"})
+    try:
+        with opener(req, timeout=15) as resp:
+            return json.loads(resp.read())
+    except (OSError, ValueError) as exc:
+        raise PanelError("Benchmark indisponível.", 502) from exc
+
+
+def parse_adjusted(payload: dict) -> list[tuple[date, float, float]] | None:
+    """[(data, fechamento ajustado por proventos, 0)] ou None se a fonte não
+    traz ``adjclose``. Dias sem valor finito positivo são descartados, nunca
+    preenchidos (o retorno total só é usado se terminar na mesma data)."""
+    try:
+        result = payload["chart"]["result"][0]
+        stamps = result["timestamp"]
+        adj = result["indicators"]["adjclose"][0]["adjclose"]
+        offset = timezone(timedelta(seconds=result["meta"].get("gmtoffset", 0)))
+    except (KeyError, IndexError, TypeError):
+        return None
+    rows = []
+    for ts, value in zip(stamps, adj):
+        if value is None or not math.isfinite(value) or value <= 0:
+            continue
+        rows.append((datetime.fromtimestamp(ts, offset).date(), float(value), 0.0))
+    return rows if len(rows) >= 2 else None
+
+
 def parse_candles(payload: dict) -> list[list]:
     """[[data, abertura, máxima, mínima, fechamento, volume]]. Dias com qualquer
     campo OHLC ausente ou não finito são descartados, nunca preenchidos."""
@@ -98,16 +132,23 @@ def parse_candles(payload: dict) -> list[list]:
     return out
 
 
+def period_base(rows: list, target: date) -> tuple[date, float] | None:
+    """Último fechamento em ou antes de ``target`` (data, valor). None se a
+    série começa depois (sem extrapolar)."""
+    if rows[0][0] > target:
+        return None
+    d, c, _ = next(r for r in reversed(rows) if r[0] <= target)
+    return d, c
+
+
 def period_return(rows: list, target: date) -> float | None:
     """Retorno do último fechamento em ou antes de ``target`` até o último
     fechamento. None se a série começa depois (sem extrapolar)."""
-    if rows[0][0] > target:
-        return None
-    base = next(c for d, c, _ in reversed(rows) if d <= target)
-    return rows[-1][1] / base - 1
+    base = period_base(rows, target)
+    return None if base is None else rows[-1][1] / base[1] - 1
 
 
-def returns(rows: list) -> dict[str, float | None]:
+def _period_targets(rows: list) -> dict[str, date]:
     last = rows[-1][0]
 
     def back(months: int) -> date:
@@ -116,13 +157,53 @@ def returns(rows: list) -> dict[str, float | None]:
         return date(y, m + 1, day)
 
     return {
-        "1M": period_return(rows, back(1)),
-        "3M": period_return(rows, back(3)),
-        "YTD": period_return(rows, date(last.year - 1, 12, 31)),
-        "1Y": period_return(rows, back(12)),
-        "3Y": period_return(rows, back(36)),
-        "5Y": period_return(rows, back(60)),
+        "1M": back(1),
+        "3M": back(3),
+        "YTD": date(last.year - 1, 12, 31),
+        "1Y": back(12),
+        "3Y": back(36),
+        "5Y": back(60),
     }
+
+
+def returns(rows: list) -> dict[str, float | None]:
+    return {k: period_return(rows, t) for k, t in _period_targets(rows).items()}
+
+
+def returns_total(rows: list, adj_rows: list | None) -> dict[str, float | None]:
+    """Retorno total (proventos reinvestidos, via ``adjclose``). Todos None se
+    a série ajustada não termina na mesma data do último fechamento."""
+    if not adj_rows or adj_rows[-1][0] != rows[-1][0]:
+        return {k: None for k in _period_targets(rows)}
+    return {k: period_return(adj_rows, t) for k, t in _period_targets(rows).items()}
+
+
+def benchmark_returns(rows: list, bench_payload: dict | None) -> dict | None:
+    """Retornos do índice nas mesmas datas-alvo do ativo (preço, sem
+    extrapolar). None se indisponível ou se a última data difere do ativo."""
+    if not bench_payload:
+        return None
+    try:
+        _, brows = parse_chart(bench_payload)
+    except PanelError:
+        return None
+    if brows[-1][0] != rows[-1][0]:
+        return None
+    return {
+        "symbol": BENCHMARK_SYMBOL,
+        "name": BENCHMARK_NAME,
+        "basis": "price",
+        "returns": {k: period_return(brows, t) for k, t in _period_targets(rows).items()},
+    }
+
+
+def returns_base(rows: list) -> dict[str, str | None]:
+    """Data do fechamento-base de cada período (None se sem histórico)."""
+    out: dict[str, str | None] = {}
+    for k, t in _period_targets(rows).items():
+        b = period_base(rows, t)
+        out[k] = None if b is None else b[0].isoformat()
+    return out
 
 
 def sma(values: list[float], n: int) -> float | None:
@@ -165,7 +246,8 @@ def technical_signal(closes: list[float]) -> dict:
 
 
 def build_panel(symbol: str, payload: dict,
-                fundamentals_fetcher: Callable | None = None) -> dict:
+                fundamentals_fetcher: Callable | None = None,
+                benchmark_payload: dict | None = None) -> dict:
     meta, rows = parse_chart(payload)
     closes = [c for _, c, _ in rows]
     prev = closes[-2]
@@ -185,6 +267,9 @@ def build_panel(symbol: str, payload: dict,
         "high_52w": max(year_rows),
         "low_52w": min(year_rows),
         "returns": returns(rows),
+        "returns_base": returns_base(rows),
+        "returns_total": returns_total(rows, parse_adjusted(payload)),
+        "benchmark": benchmark_returns(rows, benchmark_payload),
         "signal": technical_signal(closes),
         "series": [[d.isoformat(), c] for d, c, _ in rows],
         "candles": parse_candles(payload),
@@ -209,11 +294,20 @@ def resolve_fundamentals(symbol: str, fetcher: Callable | None = None) -> dict |
 
 
 def get_panel(raw_symbol: str, fetcher: Callable = fetch_chart,
-              fundamentals_fetcher: Callable | None = None) -> dict:
+              fundamentals_fetcher: Callable | None = None,
+              benchmark_fetcher: Callable | None = None) -> dict:
     symbol = normalize_symbol(raw_symbol)
     hit = _cache.get(symbol)
     if hit and time.monotonic() - hit[0] < CACHE_SECONDS:
         return hit[1]
-    panel = build_panel(symbol, fetcher(symbol), fundamentals_fetcher)
+    if benchmark_fetcher is None and fetcher is fetch_chart:
+        benchmark_fetcher = fetch_benchmark  # fetcher injetado (testes): sem rede
+    bench = None
+    if benchmark_fetcher is not None:
+        try:
+            bench = benchmark_fetcher()
+        except PanelError:
+            bench = None  # benchmark é opcional; falha não derruba o painel
+    panel = build_panel(symbol, fetcher(symbol), fundamentals_fetcher, bench)
     _cache[symbol] = (time.monotonic(), panel)
     return panel

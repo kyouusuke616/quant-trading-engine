@@ -20,6 +20,9 @@ export type Ticker = {
   high_52w: number;
   low_52w: number;
   returns: Record<string, number | null>;
+  returns_base?: Record<string, string | null>;
+  returns_total?: Record<string, number | null>;
+  benchmark?: { symbol: string; name: string; basis: "price"; returns: Record<string, number | null> } | null;
   signal: Signal;
   series: [string, number][];
   candles: [string, number, number, number, number, number][];

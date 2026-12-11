@@ -26,7 +26,6 @@
   "inPeriod": "no período",
   "source": "Fonte",
   "returnsAsOf": "Atualizado em {date}",
-  "returnsKind": "retorno acumulado, sem ajuste de proventos",
   "returnsNA": "indisponível",
   "returnsNAWhy": "Histórico insuficiente para este período.",
   "period": {
@@ -36,7 +35,25 @@
    "1Y": "1A",
    "3Y": "3A",
    "5Y": "5A"
-  }
+  },
+  "returnsFromTo": "Base: fechamento de {from} → {to}",
+  "basisLabel": "Base do retorno",
+  "basisPrice": "Preço",
+  "basisTotal": "Total",
+  "kindLabel": "Forma do retorno",
+  "kindCum": "Acumulado",
+  "kindAnn": "Anualizado",
+  "returnsKindCum": "acumulado",
+  "returnsKindAnn": "anualizado (1A, 3A, 5A)",
+  "returnsKindPrice": "preço, sem proventos",
+  "returnsKindTotal": "total, com proventos reinvestidos",
+  "vsBench": "vs {name}",
+  "vsBenchNote": "Diferença em p.p. do retorno de preço do ativo contra o índice (preço), mesmas datas.",
+  "riskTitle": "Risco (janela do gráfico: {range})",
+  "maxDD": "Drawdown máx.",
+  "volAnn": "Volatilidade anualizada",
+  "riskNote": "Fechamentos diários; volatilidade = desvio-padrão amostral dos retornos simples × √252; sem taxa livre de risco.",
+  "totalNA": "Retorno total indisponível para este ticker (sem fechamento ajustado)."
  },
  "chart": {
   "open": "Abertura",

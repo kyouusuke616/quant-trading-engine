@@ -26,7 +26,6 @@
   "inPeriod": "over the period",
   "source": "Source",
   "returnsAsOf": "As of {date}",
-  "returnsKind": "cumulative return, not adjusted for dividends",
   "returnsNA": "unavailable",
   "returnsNAWhy": "Not enough history for this period.",
   "period": {
@@ -36,7 +35,25 @@
    "1Y": "1Y",
    "3Y": "3Y",
    "5Y": "5Y"
-  }
+  },
+  "returnsFromTo": "Base: close of {from} → {to}",
+  "basisLabel": "Return basis",
+  "basisPrice": "Price",
+  "basisTotal": "Total",
+  "kindLabel": "Return form",
+  "kindCum": "Cumulative",
+  "kindAnn": "Annualized",
+  "returnsKindCum": "cumulative",
+  "returnsKindAnn": "annualized (1Y, 3Y, 5Y)",
+  "returnsKindPrice": "price, no dividends",
+  "returnsKindTotal": "total, dividends reinvested",
+  "vsBench": "vs {name}",
+  "vsBenchNote": "Percentage-point gap between the asset's price return and the index (price), same dates.",
+  "riskTitle": "Risk (chart window: {range})",
+  "maxDD": "Max drawdown",
+  "volAnn": "Annualized volatility",
+  "riskNote": "Daily closes; volatility = sample standard deviation of simple returns × √252; no risk-free rate.",
+  "totalNA": "Total return unavailable for this ticker (no adjusted close)."
  },
  "chart": {
   "open": "Open",

@@ -8,9 +8,11 @@ import { Card, KV } from "./Card";
 import { api, type Ticker } from "@/lib/types";
 import { compact, nf, pct, serverText, tone } from "@/lib/format";
 import { Segmented } from "./Segmented";
+import { annualize, annualizedVol, maxDrawdown, yearsBetween } from "@/lib/returns";
 import { parseRange, parseRecent, RANGES, setQueryParam, type Range } from "@/lib/urlstate";
 
 const RETURN_KEYS = ["1M", "3M", "YTD", "1Y", "3Y", "5Y"] as const;
+const ANNUALIZED_KEYS: readonly string[] = ["1Y", "3Y", "5Y"];
 const MONTHS: Record<string, number> = { "1M": 1, "3M": 3, "6M": 6, "1Y": 12, "3Y": 36, "5Y": 60 };
 
 export function AssetTab() {
@@ -23,6 +25,8 @@ export function AssetTab() {
   const [range, setRange] = useState<Range>("1Y"),
     [fundTab, setFundTab] = useState(0);
   const [mode, setMode] = useState<"candles" | "line">("candles");
+  const [basis, setBasis] = useState<"price" | "total">("price");
+  const [kind, setKind] = useState<"cum" | "ann">("cum");
   const [recent, setRecent] = useState<string[]>([]);
 
   useEffect(() => {
@@ -92,6 +96,34 @@ export function AssetTab() {
       })),
     [view, locale, t],
   );
+  // Retorno exibido: base (preço/total) × forma (acumulado/anualizado). A anualização usa os
+  // anos reais entre a data-base de preço e o último fechamento (1A/3A/5A); demais ficam acumulados.
+  const shown = useMemo(() => {
+    const out: Record<string, { value: number | null; bench: number | null; delta: number | null }> = {};
+    if (!data) return out;
+    const adjust = (k: string, v: number | null | undefined) => {
+      if (v == null) return null;
+      if (kind === "ann" && ANNUALIZED_KEYS.includes(k)) {
+        const b = data.returns_base?.[k];
+        return annualize(v, b ? yearsBetween(b, data.last_date) : null);
+      }
+      return v;
+    };
+    for (const k of RETURN_KEYS) {
+      const src = basis === "total" ? data.returns_total?.[k] : data.returns[k];
+      const value = adjust(k, src);
+      const bench = adjust(k, data.benchmark?.returns[k]);
+      const price = adjust(k, data.returns[k]);
+      out[k] = { value, bench, delta: price != null && bench != null ? price - bench : null };
+    }
+    return out;
+  }, [data, basis, kind]);
+  const maxAbs = useMemo(() => Math.max(0, ...RETURN_KEYS.map((k) => Math.abs(shown[k]?.value ?? 0))), [shown]);
+  const risk = useMemo(() => {
+    const closes = view.map((p) => p[1]);
+    return { dd: maxDrawdown(closes), vol: annualizedVol(closes) };
+  }, [view]);
+  const totalAvailable = !!data && RETURN_KEYS.some((k) => data.returns_total?.[k] != null);
   const btn = "rounded-lg px-4 py-2 text-sm";
 
   return (
@@ -173,26 +205,80 @@ export function AssetTab() {
           </Card>
           <div className="grid gap-3 md:grid-cols-2">
             <Card title={t("returns")}>
+              <div className="mb-2 flex flex-wrap gap-2">
+                <Segmented
+                  label={t("basisLabel")}
+                  value={basis}
+                  onChange={setBasis}
+                  options={[
+                    { id: "price", text: t("basisPrice") },
+                    { id: "total", text: t("basisTotal") },
+                  ]}
+                />
+                <Segmented
+                  label={t("kindLabel")}
+                  value={kind}
+                  onChange={setKind}
+                  options={[
+                    { id: "cum", text: t("kindCum") },
+                    { id: "ann", text: t("kindAnn") },
+                  ]}
+                />
+              </div>
               <p className="mb-2 text-xs text-mut">
-                {t("returnsAsOf", { date: data.last_date })} · {t("returnsKind")}
+                {t("returnsAsOf", { date: data.last_date })} ·{" "}
+                {t(basis === "total" ? "returnsKindTotal" : "returnsKindPrice")} ·{" "}
+                {t(kind === "ann" ? "returnsKindAnn" : "returnsKindCum")}
               </p>
+              {basis === "total" && !totalAvailable && <p className="mb-2 text-xs text-mut">{t("totalNA")}</p>}
               <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {RETURN_KEYS.map((k) => {
-                  const v = data.returns[k] ?? null;
+                  const { value: v, delta } = shown[k] ?? { value: null, delta: null };
                   const name = t(`period.${k}`);
+                  const baseDate = data.returns_base?.[k] ?? null;
+                  const width = v == null || maxAbs === 0 ? 0 : Math.max(4, (Math.abs(v) / maxAbs) * 100);
                   return (
                     <li
                       key={k}
                       className="rounded-md bg-tile p-2.5 text-center"
                       aria-label={`${name}: ${v == null ? t("returnsNA") : pct(locale, v)}`}
-                      title={v == null ? t("returnsNAWhy") : undefined}
+                      title={
+                        v == null
+                          ? t("returnsNAWhy")
+                          : baseDate
+                            ? t("returnsFromTo", { from: baseDate, to: data.last_date })
+                            : undefined
+                      }
                     >
                       <b className={`num block ${v == null ? "text-mut" : tone(v)}`}>{pct(locale, v)}</b>
                       <span className="text-xs text-fg/70">{name}</span>
+                      <span aria-hidden="true" className="mt-1.5 block h-1 rounded-full bg-line">
+                        <span
+                          className={`block h-1 rounded-full ${v != null && v < 0 ? "bg-dn" : "bg-up"}`}
+                          style={{ width: `${width}%` }}
+                        />
+                      </span>
+                      {data.benchmark && (
+                        <span
+                          className={`num mt-1 block text-[11px] ${delta == null ? "text-mut" : tone(delta)}`}
+                          title={t("vsBenchNote")}
+                        >
+                          {t("vsBench", { name: data.benchmark.name })}{" "}
+                          {delta == null ? "—" : `${delta > 0 ? "+" : ""}${nf(locale, 2).format(delta * 100)} p.p.`}
+                        </span>
+                      )}
                     </li>
                   );
                 })}
               </ul>
+              <h3 className="mb-1 mt-3 text-[13px] font-medium">{t("riskTitle", { range })}</h3>
+              <KV
+                rows={[
+                  [t("maxDD"), pct(locale, risk.dd), risk.dd != null && risk.dd < 0 ? "text-dn" : ""],
+                  [t("volAnn"), risk.vol == null ? "—" : nf(locale, 2).format(risk.vol * 100) + "%"],
+                ]}
+              />
+              <p className="mt-1 text-xs text-mut">{t("riskNote")}</p>
             </Card>
             <Card title={t("signals")}>
               <Gauge signal={data.signal} />
