@@ -42,8 +42,8 @@ def main() -> int:
             "flag_counts": dict(s.flag_counts), "market_counts": dict(s.market_counts),
             "quote_factor_counts": {str(k): v for k, v in s.factor_counts.items()},
         }
-        print(z.name, s.records, dict(s.flag_counts))
-    (out / "manifest.json").write_text(json.dumps(manifest, indent=2, sort_keys=True))
+        print(z.name, s.records, s.trailer_convention, dict(s.flag_counts), flush=True)
+        (out / "manifest.json").write_text(json.dumps(manifest, indent=2, sort_keys=True))
     return 0
 
 

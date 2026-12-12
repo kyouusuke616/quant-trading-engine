@@ -12,7 +12,7 @@ Licensed data must stay outside Git.
 from __future__ import annotations
 
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 from decimal import Decimal
 from hashlib import sha256
@@ -41,6 +41,7 @@ FLAGS = (
     "TRADES_WITHOUT_QUANTITY",
     "QUANTITY_WITHOUT_TRADES",
     "DUPLICATE_KEY",
+    "UTF8_ENCODED_LINE",
 )
 
 
@@ -139,10 +140,23 @@ def iter_full(path: str | Path, summary_out: list[ReadSummary] | None = None) ->
     total = records = 0
     seen: set[tuple[str, ...]] = set()
     flags, markets, factors = Counter(), Counter(), Counter()
-    for number, raw in enumerate(content.decode(ENCODING).splitlines(), start=1):
-        line = raw.rstrip("\r\n")
-        if not line:
+    raw_lines = content.split(b"\n")
+    if raw_lines and raw_lines[-1] == b"":
+        raw_lines.pop()
+    for number, raw_bytes in enumerate(raw_lines, start=1):
+        raw_bytes = raw_bytes.rstrip(b"\r")
+        if not raw_bytes:
             continue
+        line, utf8 = raw_bytes.decode(ENCODING), False
+        if len(line) != LINE_WIDTH:
+            # a few lines carry UTF-8 multibyte text inside a latin-1 file; accept only
+            # if the UTF-8 reading restores the fixed width exactly, and flag it
+            try:
+                alt = raw_bytes.decode("utf-8")
+            except UnicodeDecodeError:
+                alt = ""
+            if len(alt) == LINE_WIDTH:
+                line, utf8 = alt, True
         total += 1
         kind = line[:2]
         if kind == "00" and number == 1:
@@ -152,6 +166,8 @@ def iter_full(path: str | Path, summary_out: list[ReadSummary] | None = None) ->
             key = (line[2:10], line[10:12], line[12:24].strip(), line[24:27], line[49:52],
                    line[188:201], line[202:210], line[230:242])
             bar = parse_full_bar(line, number, duplicate=key in seen)
+            if utf8:
+                bar = replace(bar, flags=(*bar.flags, "UTF8_ENCODED_LINE"))
             seen.add(key)
             records += 1
             flags.update(bar.flags)

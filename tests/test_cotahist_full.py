@@ -57,6 +57,18 @@ class FullReaderTests(unittest.TestCase):
             list(iter_full(p, out))
             self.assertEqual(out[0].trailer_convention, "data_records_only")
 
+    def test_utf8_line_inside_latin1_file_is_accepted_and_flagged(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "x.TXT"
+            text = _file(_line(), _line(codneg="U1", nomres="OCE\u00c2NICA"))
+            data = text.encode("latin-1").replace("OCE\u00c2NICA".encode("latin-1"), "OCE\u00c2NICA".encode("utf-8"))
+            p.write_bytes(data)
+            out: list = []
+            bars = list(iter_full(p, out))
+            self.assertEqual(bars[1].short_name, "OCE\u00c2NICA")
+            self.assertIn("UTF8_ENCODED_LINE", bars[1].flags)
+            self.assertEqual(bars[0].flags, ())
+
 
 if __name__ == "__main__":
     unittest.main()
