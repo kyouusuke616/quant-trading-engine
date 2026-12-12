@@ -58,6 +58,7 @@ Três linhas por semana: o que ficou pronto, o que quebrou, o que corta ou adia.
 ## E1b — trilha de decisão ligada ao motor (12/12/2026)
 
 - **Pronto:** `src/qtre/reporting/f1_trail.py` (`decision_trace` e `order_attempts` derivados do resultado, hashes em `trail_manifest`, `verify_trail` com replay); `tests/test_e1b_f1_trail.py` (10 testes: oráculo 329 ações, somente leitura, adulteração, dados futuros, cancelada, controles); `make core-test` → 241 testes OK.
-- **Pendente:** `make check` não rodado (sem `.venv`/ruff); contraprova com suspenso e dado tardio; reconstrução de `order_attempts` não captura motivos intermediários (ver contrato).
+- **Atualização (12/12/2026):** contraprova com selecionado, inelegível, suspenso e dado tardio adicionada (`AdverseTrailTests`, 4 testes; 14 no arquivo).
+- **Pendente:** `make check` local não rodado (CI hospedado passou no PR #26 em `53bb221`); reconstrução de `order_attempts` não captura motivos intermediários (ver contrato).
 - **Corta/adia:** captura dentro do motor (instrumentação) fica fora: exigiria alterar `run_f1`; a derivação pós-execução preserva a lógica financeira.
 

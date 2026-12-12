@@ -126,6 +126,12 @@ dados (E3). Não evidencia desempenho de mercado.
   instrumentos não selecionados). Instrumento com ordem e sem linha de sinal é erro.
 - Controle `cash` não tem sinais: trilha vazia. Não há campo de `rank` para vendas fora do universo elegível.
 - Contraprovas cobertas: dados futuros corrompidos não mudam o trace, adulteração de linha/hash,
-  motivo fora da enumeração, timestamp futuro, saldo `filled+remaining`. Ainda não coberto:
-  fixture com suspenso e dado tardio por `input_keys`.
+  motivo fora da enumeração, timestamp futuro, saldo `filled+remaining`.
+- Contraprova com selecionado, inelegível, suspenso e dado tardio (`AdverseTrailTests`): fixture
+  derivada da mensal com SYN-006 (sem barra no fechamento, modelando suspensão), SYN-007 (barra
+  publicada depois da decisão) e SYN-008 (preço < 2). Verificado: `reason`/`outcome` esperados;
+  a barra ausente ou tardia não aparece em `input_keys`; alterar o conteúdo da barra tardia não muda
+  o trace nem as ordens (byte a byte, normalizado o `run_id`); na decisão seguinte a barra já é
+  conhecida e entra em `input_keys`. Limite: suspensão é modelada como ausência de barra, e o
+  motor emite o mesmo `missing_monthly_close` para ausente e tardia (a trilha não os distingue).
 

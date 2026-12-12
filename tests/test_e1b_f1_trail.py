@@ -171,5 +171,81 @@ class F1TrailTests(unittest.TestCase):
         self.assertEqual(ids, sorted(ids))
 
 
+SESSION = "2025-01-31"
+
+
+def _adverse_payload():
+    """Monthly fixture plus SYN-006 (no bar: suspended), SYN-007 (late bar), SYN-008 (low price)."""
+    payload = _load("synthetic_f1_monthly_v1.json")
+    for table in ("symbols", "memberships", "bars", "opens"):
+        for row in [r for r in payload[table] if r["instrument_id"] == "SYN-005"]:
+            for new in ("SYN-006", "SYN-007", "SYN-008"):
+                clone = deepcopy(row)
+                clone["instrument_id"] = new
+                if "ticker" in clone:
+                    clone["ticker"] = new.replace("SYN-", "SYN")
+                payload[table].append(clone)
+    payload["bars"] = [b for b in payload["bars"]
+                       if not (b["instrument_id"] == "SYN-006" and b["session"] == SESSION)]
+    for bar in payload["bars"]:
+        if bar["instrument_id"] == "SYN-007" and bar["session"] == SESSION:
+            bar["available_at"], bar["ingested_at"] = "2025-02-01T00:05:00Z", "2025-02-01T00:06:00Z"
+        if bar["instrument_id"] == "SYN-008" and bar["session"] == SESSION:
+            for key in ("open", "high", "low", "close"):
+                bar[key] = 1.5
+    return payload
+
+
+def _rows(result):
+    return {r["instrument_id"]: r for r in build_decision_trace(result)}
+
+
+class AdverseTrailTests(unittest.TestCase):
+    """Contraprova: selecionado, inelegível, suspenso e dado tardio apontam para suas input_keys."""
+
+    def setUp(self):
+        self.payload = _adverse_payload()
+        self.result = run_f1(parse_snapshot(self.payload), decision_at=FIRST)
+        self.rows = _rows(self.result)
+
+    def test_each_reason_and_outcome(self):
+        got = {i: (r["eligible"], r["reason"], r["outcome"], r["selected"]) for i, r in self.rows.items()}
+        for ident in ("SYN-001", "SYN-002", "SYN-003", "SYN-004", "SYN-005"):
+            self.assertEqual(got[ident], (True, "ok", "ORDER_CREATED", True))
+        self.assertEqual(got["SYN-006"], (False, "missing_monthly_close", "INELIGIBLE", False))  # suspended
+        self.assertEqual(got["SYN-007"], (False, "missing_monthly_close", "INELIGIBLE", False))  # late
+        self.assertEqual(got["SYN-008"], (False, "low_price", "INELIGIBLE", False))
+        self.assertTrue(all(r["portfolio_reason"] == "targets_formed" for r in self.rows.values()))
+        verify_trail(*_texts(self.result), self.result)
+
+    def test_input_keys_point_to_the_cause(self):
+        month_end = lambda ident: f"bar:{ident}:{SESSION}"  # noqa: E731
+        self.assertIn(month_end("SYN-001"), self.rows["SYN-001"]["input_keys"])
+        self.assertIn(month_end("SYN-008"), self.rows["SYN-008"]["input_keys"])  # price that failed the filter
+        for ident in ("SYN-006", "SYN-007"):  # the month-end bar is exactly what was not known
+            self.assertNotIn(month_end(ident), self.rows[ident]["input_keys"])
+            self.assertTrue(self.rows[ident]["input_keys"])
+            self.assertIsNone(self.rows[ident]["score"])
+            self.assertIsNone(self.rows[ident]["rank"])
+            self.assertLessEqual(datetime.fromisoformat(self.rows[ident]["input_max_available_at"]), FIRST)
+
+    def test_late_bar_content_cannot_change_the_trace(self):
+        changed = deepcopy(self.payload)
+        for bar in changed["bars"]:
+            if bar["instrument_id"] == "SYN-007" and bar["session"] == SESSION:
+                bar.update(open=50, high=51, low=49, close=50)  # would be eligible and top-ranked if used
+        after = run_f1(parse_snapshot(changed), decision_at=FIRST)
+        norm = lambda r: to_jsonl(build_decision_trace(r)).replace(r["manifest"]["run_id"], "R")  # noqa: E731
+        self.assertEqual(norm(after), norm(self.result))
+        self.assertEqual(after["orders"], self.result["orders"])
+
+    def test_late_bar_becomes_known_at_the_next_decision(self):
+        later = datetime(2025, 2, 28, 20, 7, tzinfo=timezone.utc)
+        trace = build_decision_trace(run_f1_monthly(parse_snapshot(self.payload), decision_ats=DECISIONS[:2]))
+        row = next(r for r in trace if r["decision_at"] == later.isoformat() and r["instrument_id"] == "SYN-007")
+        self.assertEqual(row["reason"], "ok")  # the late close is known by the Feb decision
+        self.assertIn(f"bar:SYN-007:{SESSION}", row["input_keys"])
+
+
 if __name__ == "__main__":
     unittest.main()
