@@ -153,7 +153,7 @@ nenhum item demonstra desempenho B3.
 **Auditabilidade (plano v1 — `plano-integracao-lacunas-qtre-v1.md`)**
 
 - [x] Plano e revisões publicados (`docs/reviews/`)
-- [~] E1 — trilha de decisão: módulo `src/qtre/reporting/decision_trail.py` com hash encadeado e 8 testes (`docs/trilha-decisao-e1-v1.md`); falta ligar ao motor (E1b), cobrir fills/ledger/NAV
+- [~] E1 — trilha de decisão: módulo `decision_trail.py` (cadeia de hash) e `f1_trail.py` (E1b: `decision_trace`/`order_attempts` derivados do motor, somente leitura, 10 testes); falta captura intermediária de motivos e contraprova com suspenso/dado tardio
 - [ ] E2 — gate de qualidade da fonte (acompanha F3)
 - [ ] E3 — impacto de revisões (depende de versões de fonte)
 - [ ] E4 — proteção da janela final (antes de abrir o teste final)
