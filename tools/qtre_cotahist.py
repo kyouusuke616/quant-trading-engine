@@ -38,6 +38,7 @@ def main() -> int:
         manifest[z.name] = {
             "source_sha256": s.sha256, "header_generated_on": s.header.generated_on.isoformat(),
             "records": s.records, "trailer_count": s.trailer_count,
+            "trailer_convention": s.trailer_convention,
             "flag_counts": dict(s.flag_counts), "market_counts": dict(s.market_counts),
             "quote_factor_counts": {str(k): v for k, v in s.factor_counts.items()},
         }

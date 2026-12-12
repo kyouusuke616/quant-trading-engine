@@ -116,6 +116,7 @@ class ReadSummary:
     flag_counts: Counter
     market_counts: Counter
     factor_counts: Counter
+    trailer_convention: str = "all_lines"
 
 
 def _content(path: Path) -> tuple[bytes, str]:
@@ -167,7 +168,13 @@ def iter_full(path: str | Path, summary_out: list[ReadSummary] | None = None) ->
         raise CotahistError("missing header")
     if trailer is None:
         raise CotahistError("missing trailer (truncated file?)")
-    if trailer != total:
-        raise CotahistError(f"trailer count {trailer} != lines {total}")
+    # B3 files declare the trailer count either over all lines (header+records+trailer)
+    # or over data records only (observed in COTAHIST_A2025). Any other value is corrupt.
+    if trailer == total:
+        convention = "all_lines"
+    elif trailer == records:
+        convention = "data_records_only"
+    else:
+        raise CotahistError(f"trailer count {trailer} matches neither lines {total} nor records {records}")
     if summary_out is not None:
-        summary_out.append(ReadSummary(header, digest, records, trailer, flags, markets, factors))
+        summary_out.append(ReadSummary(header, digest, records, trailer, flags, markets, factors, convention))

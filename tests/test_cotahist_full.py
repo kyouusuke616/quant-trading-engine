@@ -49,6 +49,14 @@ class FullReaderTests(unittest.TestCase):
             with self.assertRaises(CotahistError):
                 list(iter_full(p))
 
+    def test_trailer_counting_only_records_is_recorded_not_hidden(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "x.TXT"
+            p.write_text(_file(_line()).replace("00000000003", "00000000001"), encoding="latin-1")
+            out: list = []
+            list(iter_full(p, out))
+            self.assertEqual(out[0].trailer_convention, "data_records_only")
+
 
 if __name__ == "__main__":
     unittest.main()
