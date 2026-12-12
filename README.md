@@ -9,7 +9,10 @@ QTRE is a **data-integrity-first** research engine for Brazilian (B3) equities: 
 
 > **Status:** everything runs on **synthetic fixtures** (5 fictitious assets, a handful of decisions). There is **no validated backtest on B3 data, no trained ML model, and no profitability claim.** The results demonstrate software mechanics only.
 
-Reference: [technical specification](docs/especificacao-tecnica.md), [roadmap](docs/roadmap-competencias.md), [project status](docs/status-projeto.md), [short summary](docs/resumo-curto.md).
+Reference: [technical specification](docs/especificacao-tecnica.md), [roadmap](docs/roadmap-competencias.md), [project status](docs/status-projeto.md), [short summary](docs/resumo-curto.md), [docs index](docs/README.md).
+
+### Repository map
+`src/qtre/` core (data, calendar, universe, signals, backtest, validation, reporting, panel) · `tests/` · `tools/` · `examples/` fixtures · `report/` · `docs/` ([index](docs/README.md)) · [principal roadmap](ROADMAP-PRINCIPAL.md) · `AGENTS.md` development rules.
 
 ### Install
 Python 3.10+. The core and its tests use only the standard library; no install is needed.
@@ -26,6 +29,19 @@ make all         # regenerates report/figures and runs the synthetic experiment 
 make check       # full gate (lint, format, config, pytest); requires `make setup`
 ```
 `make all` = `make report` (three SVG figures in `report/figures/` from the persisted, audited F2 runs) + `make experiment` (offline F1 run, replay and audit, recorded under `.runs/`).
+
+### Web panel (informational)
+A bilingual (EN/PT) Next.js panel in `app/`, `components/`, `lib/`, `i18n/`, `messages/`, backed by a stdlib Python API (`src/qtre/panel/`, `api/*.py`):
+- **Simulation tab:** runs the monthly F1 engine (or the `cash` / `equal_weight` controls) on the embedded synthetic fixture, with bounded cost and sizing parameters. Engine logic is unchanged; only parameters `F1Config` already accepts are exposed.
+- **Asset tab:** descriptive quote/return analysis from a public, unofficial source without per-record `available_at`. It does **not** feed the backtest and must not be used for simulated decisions.
+
+```bash
+npm install
+make panel      # terminal 1: local Python API on 127.0.0.1:8000
+npm run dev     # terminal 2: Next.js; /api/* is proxied to the Python API
+npm test        # vitest (lib/*.test.ts); also: npm run typecheck, npm run build
+```
+In production (Vercel) `api/*.py` is served directly; see `vercel.json`.
 
 ### Summary result (synthetic)
 - The F1 synthetic run finishes with `audit_status: VALID`; replay rebuilds cash, positions, receivables and NAV from saved files without calling the engine.
@@ -50,6 +66,9 @@ O QTRE é um motor de pesquisa para ações da B3 com **prioridade na integridad
 
 Referências: [especificação técnica](docs/especificacao-tecnica.md), [roadmap](docs/roadmap-competencias.md), [status](docs/status-projeto.md), [resumo curto](docs/resumo-curto.md).
 
+### Mapa do repositório
+`src/qtre/` núcleo (dados, calendário, universo, sinais, backtest, validação, relatórios, painel) · `tests/` · `tools/` · `examples/` fixtures · `report/` · `docs/` ([índice](docs/README.md)) · [roadmap principal](ROADMAP-PRINCIPAL.md) · `AGENTS.md` regras de desenvolvimento.
+
 ### Instalar
 Python 3.10+. O núcleo e os testes usam só a biblioteca padrão; nada a instalar.
 
@@ -64,6 +83,19 @@ make core-test   # suíte unittest, só biblioteca padrão
 make all         # regenera report/figures e roda o experimento sintético (sem .venv)
 make check       # gate completo (lint, formato, config, pytest); exige `make setup`
 ```
+
+### Painel web (informativo)
+Painel Next.js bilíngue (EN/PT) em `app/`, `components/`, `lib/`, `i18n/`, `messages/`, com API Python só com biblioteca padrão (`src/qtre/panel/`, `api/*.py`):
+- **Aba de simulação:** roda o motor F1 mensal (ou os controles `cash` / `equal_weight`) na fixture sintética embutida, com parâmetros de custo e dimensionamento limitados. A lógica do motor não muda; só se expõem parâmetros que o `F1Config` já aceita.
+- **Aba de ativo:** análise descritiva de cotações/retornos de fonte pública não oficial, sem `available_at` por registro. **Não** alimenta o backtest e não deve ser usada em decisões simuladas.
+
+```bash
+npm install
+make panel      # terminal 1: API Python local em 127.0.0.1:8000
+npm run dev     # terminal 2: Next.js; /api/* é encaminhado à API Python
+npm test        # vitest (lib/*.test.ts); também: npm run typecheck, npm run build
+```
+Em produção (Vercel), `api/*.py` é servido diretamente; veja `vercel.json`.
 
 ### Resultado resumido (sintético)
 - A execução sintética F1 termina com `audit_status: VALID`; o replay reconstrói caixa, posições, recebíveis e NAV sem chamar o motor.
