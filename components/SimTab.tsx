@@ -235,7 +235,8 @@ export function SimTab({ active = true }: { active?: boolean }) {
                 <b className={`block ${sum ? tone(sum.ret) : ""}`}>
                   {sum ? (
                     <>
-                      {sum.ret > 0 ? <TrendIcon dir="up" /> : sum.ret < 0 ? <TrendIcon dir="down" /> : null}{sum.ret !== 0 ? " " : ""}
+                      {sum.ret > 0 ? <TrendIcon dir="up" /> : sum.ret < 0 ? <TrendIcon dir="down" /> : null}
+                      {sum.ret !== 0 ? " " : ""}
                       {pct(locale, sum.ret)}
                     </>
                   ) : (
