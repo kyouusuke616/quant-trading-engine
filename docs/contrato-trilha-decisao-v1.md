@@ -1,7 +1,8 @@
 # Contrato da trilha de decisão v1 (E1a)
 
-Status: **contrato proposto, sem implementação**. Nenhum teste foi executado para
-ele; a implementação é o marco E1b de [`plano-integracao-lacunas-qtre-v1.md`](plano-integracao-lacunas-qtre-v1.md).
+Status: **E1b implementada em `src/qtre/reporting/f1_trail.py`** (derivação somente
+leitura a partir do resultado do motor; testes em `tests/test_e1b_f1_trail.py`). O
+marco é descrito em [`plano-integracao-lacunas-qtre-v1.md`](plano-integracao-lacunas-qtre-v1.md).
 O contrato não altera sinais, ordens, fills, custos, livro nem NAV. Exemplos são
 sintéticos e só demonstram mecânica.
 
@@ -110,3 +111,27 @@ e, na sessão de expiração, `EXPIRED`/`expiry_session_reached`.
 Só sintético. Cobre `momentum_12_2`, `mean_reversion_zscore` e os controles
 `cash`/`equal_weight`. Não cobre decisão humana, múltiplas fontes nem revisões de
 dados (E3). Não evidencia desempenho de mercado.
+
+## Implementação E1b e desvios declarados
+
+- A captura é **pós-execução e somente leitura**: lê `signals`, `orders`, `order_states`,
+  `fills` e `nav` do resultado; não altera o motor, então ordens, fills, livro, NAV e
+  `run_id` são idênticos com e sem trilha (testado).
+- Os hashes ficam em `trail_manifest()`, separado do manifesto do motor (o `run_id` não muda).
+- `order_attempts` é reconstruída de criação, fills e estado final. Motivos
+  intermediários sem fill (`unavailable_or_untradable`, `cash_or_capacity`) e o instante
+  exato de um `CANCELLED` não são registrados pelo motor; o `at` do `CANCELLED`/`EXPIRED`
+  é o `valued_at` da sessão de expiração (limite superior). Fill parcial vira `PENDING`/`awaiting_open`.
+- `outcome` é `ORDER_CREATED` sempre que existe ordem na decisão (inclui vendas de
+  instrumentos não selecionados). Instrumento com ordem e sem linha de sinal é erro.
+- Controle `cash` não tem sinais: trilha vazia. Não há campo de `rank` para vendas fora do universo elegível.
+- Contraprovas cobertas: dados futuros corrompidos não mudam o trace, adulteração de linha/hash,
+  motivo fora da enumeração, timestamp futuro, saldo `filled+remaining`.
+- Contraprova com selecionado, inelegível, suspenso e dado tardio (`AdverseTrailTests`): fixture
+  derivada da mensal com SYN-006 (sem barra no fechamento, modelando suspensão), SYN-007 (barra
+  publicada depois da decisão) e SYN-008 (preço < 2). Verificado: `reason`/`outcome` esperados;
+  a barra ausente ou tardia não aparece em `input_keys`; alterar o conteúdo da barra tardia não muda
+  o trace nem as ordens (byte a byte, normalizado o `run_id`); na decisão seguinte a barra já é
+  conhecida e entra em `input_keys`. Limite: suspensão é modelada como ausência de barra, e o
+  motor emite o mesmo `missing_monthly_close` para ausente e tardia (a trilha não os distingue).
+

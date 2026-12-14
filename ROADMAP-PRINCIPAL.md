@@ -8,8 +8,8 @@ Contratos técnicos: `docs/especificacao-tecnica.md` (prevalece em conflito),
 **Legenda:** `[x]` feito e testado (no sintético) · `[~]` parcial · `[ ]` pendente ·
 `[-]` descartado/adaptado · 🔒 exige decisão ou aprovação do usuário · ⛔ bloqueado por dados B3.
 
-**Verificado em 10/12/2026** na branch `claude/clever-hypatia-rsn2op`. Nenhum item
-demonstra desempenho B3. Contagem de testes (150) vem do `status-projeto.md`; não foi reexecutada.
+**Atualizado em 12/12/2026** na branch `claude/exciting-newton-ydwq8v`, a partir de `docs/LOG.md` e dos arquivos do repositório. Nenhum item
+demonstra desempenho B3. `make core-test` → 241 testes OK nesta data; `make check` não rodou localmente (sem `.venv`).
 
 ---
 
@@ -17,14 +17,14 @@ demonstra desempenho B3. Contagem de testes (150) vem do `status-projeto.md`; n�
 
 | Semana | Tema | Estado | Principal lacuna |
 |---|---|---|---|
-| 1 | Fundação e dados | ~70% | `make data` e data de coleta |
-| 2 | Motor e causalidade | ~90% | Teste explícito de `t-1` na posição |
-| 3 | Custos e métricas | ~45% | Módulo de métricas (drawdown, Sharpe, CAGR) e gráficos |
-| 4 | Estratégias | ~40% | Reversão à média, interface `Strategy`, dados reais ⛔ |
-| 5 | Validação | ~25% | Walk-forward e janela final ⛔ |
-| 6 | Robustez | ~20% | Mapa de sensibilidade, Deflated Sharpe, EWMA |
-| 7 | Relatório | ~25% | `report/REPORT.md` e gráficos |
-| 8 | Polimento | ~15% | `make all`, README final, clone limpo |
+| 1 | Fundação e dados | ~90% | CI verde na linha integrada; fonte real ⛔ |
+| 2 | Motor e causalidade | ~100% (sintético) | — |
+| 3 | Custos e métricas | ~95% | Run sintético segue `NAV_INCOMPLETO` (4 ciclos) |
+| 4 | Estratégias | ~70% | ≥ 2 ativos/períodos reais ⛔ |
+| 5 | Validação | ~50% | Cortes e curva OOS em dados reais ⛔ |
+| 6 | Robustez | ~70% | Aplicar a retornos reais ⛔; GARCH cortado |
+| 7 | Relatório | ~60% | Revisão final; resultados reais ⛔ |
+| 8 | Polimento | ~20% | README final, clone limpo, docstrings |
 
 Percentuais são estimativa qualitativa dos itens abaixo, não uma métrica.
 
@@ -61,9 +61,9 @@ Percentuais são estimativa qualitativa dos itens abaixo, não uma métrica.
 - [x] CI GitHub Actions, Python 3.10 e 3.14
 - [~] CI verde na linha atual — último run verificado é de `93d8dd9`
 - [~] Download de preços — só sondagem (`yfinance_probe.py`), fora do backtest causal
-- [ ] Pipeline reproduzível com data de coleta registrada
-- [ ] `make data`: valida NaN, ordem de datas e duplicatas
-- [ ] Formato de persistência em `data/` 🔒
+- [x] Pipeline reproduzível com data de coleta registrada (`src/qtre/data/pipeline.py`)
+- [x] `make data`: valida NaN, ordem de datas e duplicatas (`tests/test_data_pipeline.py`)
+- [x] Formato de persistência em `data/`: CSV + `manifest.json` (decisão registrada no LOG)
 
 **Pronto quando:** `make data` valida e o CI fica verde na linha integrada.
 
@@ -73,8 +73,8 @@ Percentuais são estimativa qualitativa dos itens abaixo, não uma métrica.
 - [x] Dado futuro não altera sinal nem ordens (`test_future_price_cannot_change_signal`, `test_future_prices_do_not_rewrite_second_orders`, `test_future_opens_*`)
 - [x] Snapshot rejeita dado futuro; auditoria rejeita fixture com vazamento (`test_f2_audit.py`)
 - [-] `run_backtest` vetorizado de um ativo — substituído pelo motor mensal
-- [ ] Teste explícito: posição em `t` depende só de informação até `t-1`
-- [ ] Teste de prefixo literal (sinal com dados até `k` == sinal na série completa nas `k` primeiras datas), se os existentes não o cobrirem
+- [x] Teste explícito: ordens em `t` dependem só de informação até `t-1` (`tests/test_f2_lookahead.py`)
+- [x] Teste de prefixo literal (sinal no prefixo == sinal na série completa) (`tests/test_f2_lookahead.py`)
 
 **Pronto quando:** testes de look-ahead passam e o sinal "bola de cristal" é rejeitado.
 
@@ -83,10 +83,10 @@ Percentuais são estimativa qualitativa dos itens abaixo, não uma métrica.
 - [x] Sensibilidade: nove cenários com replay e auditoria
 - [x] Monotonicidade custo → retorno (condicional a fills comparáveis)
 - [x] Resumo descritivo; NAV incompleto impede retorno acumulado
-- [ ] Módulo de métricas: retorno acumulado e anualizado, volatilidade, drawdown (valor e duração), giro, exposição
-- [ ] Sharpe com frequência e taxa livre de risco explícitas; rejeitar não finitos
-- [ ] Testes com série pequena calculada à mão
-- [ ] Gráficos: capital, drawdown, bruto vs. líquido
+- [x] Módulo de métricas: retorno acumulado e anualizado, volatilidade, drawdown (valor e duração), giro, exposição (`validation/metrics.py`)
+- [x] Sharpe com taxa livre explícita (sem ela, não calcula)
+- [x] Testes com série pequena calculada à mão (`tests/test_f3_metrics.py`)
+- [x] Gráficos SVG (`validation/charts.py`)
 
 **Pronto quando:** custo zero bate com o cálculo manual e cada métrica tem oráculo exato.
 
@@ -94,36 +94,36 @@ Percentuais são estimativa qualitativa dos itens abaixo, não uma métrica.
 - [x] Momentum 12–2 long-only (`src/qtre/signals/`)
 - [x] Controles `cash` e `equal_weight`
 - [x] Execução reproduzível: manifesto, hash, seed (ou null com motivo) via `make experiment`
-- [ ] Interface `Strategy` tipada 🔒
-- [ ] Reversão à média (z-score) com hipótese pré-registrada 🔒
+- [x] Interface `Strategy` tipada (`signals/strategy.py`), ligada ao motor F1
+- [x] Reversão à média (z-score), pré-registro v1 (`docs/preregistro-reversao-media-v1.md`)
 - [ ] ≥ 2 ativos/períodos reais com custos ⛔
 
 ### Semana 5 — Validação
 - [x] Protocolo F2 v1 e protocolo ML v1 (purga, cortes, testes de vazamento)
-- [~] Walk-forward e inferência: método previsto; 4 ciclos sintéticos não bastam
+- [x] Walk-forward mecânico (`validation/walk_forward.py`, holdout reservado, curva OOS única, IS vs. OOS) — só mecânica no sintético
 - [ ] Cortes treino/validação/teste final em dados auditados, janela final reservada ⛔
 - [ ] Curva OOS única por estratégia via walk-forward ⛔
 - [ ] Comparação in-sample vs. out-of-sample ⛔
 
 ### Semana 6 — Robustez e múltiplos testes
 - [x] Sensibilidade a custos (sintético)
-- [~] Registro de tentativas: exigido pelo protocolo; falta registro agregado que alimente N
-- [ ] Mapa de sensibilidade de parâmetros
-- [ ] Deflated Sharpe com N contado
-- [ ] Incerteza com método para dependência temporal (ex.: bootstrap em blocos)
-- [ ] EWMA / vol targeting 🔒
-- [ ] GARCH 🔒 (primeiro corte)
-- [ ] Veredito numérico (sobrevive / não sobrevive) por estratégia
+- [x] Registro de tentativas com hash (`validation/selection.py`)
+- [x] Mapa de sensibilidade de parâmetros
+- [x] Deflated Sharpe com N contado (`validation/inference.py`)
+- [x] Bootstrap circular em blocos com seed
+- [x] EWMA / vol targeting (`signals/ewma.py`, pré-registro v1)
+- [-] GARCH — cortado por decisão do usuário
+- [x] Veredito numérico com critérios pré-registrados (`docs/criterios-veredito-f6-v1.md`); não aplicado a retornos reais
 
 ### Semana 7 — Relatório
 - [x] Relatório comparativo F2 sintético; resumo e limitações
-- [ ] `report/REPORT.md` (3–5 páginas, incluindo resultados negativos)
-- [ ] 2–3 gráficos
-- [ ] Limitações: viés de sobrevivência, ajuste de dados, custos simplificados
+- [~] `report/REPORT.md` existe (7 seções, inclui conclusões negativas); falta revisão final
+- [x] 3 gráficos (`report/figures/`)
+- [~] Limitações: seção 5 existe; revisar viés de sobrevivência, ajuste de dados e custos simplificados
 
 ### Semana 8 — Polimento
 - [x] README e `docs/codex/`; benchmark serial F1
-- [ ] README final; `make all`; teste de clone limpo
+- [~] `make all` existe (alvo `report`); falta README final e teste de clone limpo
 - [ ] Revisão de docstrings e cobertura das partes críticas
 - [ ] Texto curto (3 linhas) para currículo/LinkedIn
 - [ ] *Opcional:* núcleo C++ com paridade exata
@@ -144,7 +144,7 @@ Percentuais são estimativa qualitativa dos itens abaixo, não uma métrica.
 
 **Auditabilidade** (`plano-integracao-lacunas-qtre-v1.md`)
 - [x] Plano e revisões publicados
-- [ ] E1 trilha de decisão (pode começar no sintético) · [ ] E2 gate da fonte · [ ] E3 revisões · [ ] E4 proteção da janela final
+- [~] E1 trilha de decisão (E1a contrato, `decision_trail.py` e E1b `f1_trail.py` feitos no sintético; faltam captura de motivos intermediários e contraprova com suspenso/dado tardio) · [ ] E2 gate da fonte · [ ] E3 revisões · [ ] E4 proteção da janela final
 
 **Extensão ML**
 - [x] Protocolo, contratos e testes de purga (sem treino)
@@ -153,7 +153,7 @@ Percentuais são estimativa qualitativa dos itens abaixo, não uma métrica.
 - [ ] Comparação congelada na janela final
 
 **Controle semanal**
-- [ ] Criar `docs/LOG.md`; ao fim de cada semana, 3 linhas: pronto, quebrou, corta/adia
+- [x] `docs/LOG.md` criado; semanas 7–8 ainda sem entrada
 
 ---
 
