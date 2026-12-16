@@ -123,7 +123,7 @@ sem valores monetários novos.
   sempre.
 - [x] 2.8 Registrar lacunas: qualquer mutante não detectado vira item em
   "lacunas conhecidas" no contrato, nunca é removido do catálogo para passar.
-- [x] 2.9 `make check` e `make core-test`; registrar comandos e resultados. Parcial: M8/M9 (ML) não implementados; M6 é lacuna real do auditor (ver contrato).
+- [x] 2.9 `make check` e `make core-test`; registrar comandos e resultados. Parcial: M8/M9 (ML) não implementados; M6 achado e corrigido no auditor em 16/12/2026 (ver contrato).
 
 **Critérios de aceite:** 100% de detecção no catálogo declarado, 0 falsos positivos
 nas neutras, teste de auditor enfraquecido falha como esperado, relatório

@@ -34,13 +34,28 @@ class LeakageBenchTests(unittest.TestCase):
         for ident in ("N1", "N2"):
             self.assertEqual(self.report["classes"][ident]["wrong"], 0, ident)
 
-    def test_known_gap_is_recorded_not_hidden(self):
-        # M6: target_weight edited with a recomputed manifest hash is not caught today.
-        self.assertEqual(KNOWN_GAPS, ["M6"])
-        self.assertEqual(self.report["classes"]["M6"]["wrong"], self.report["classes"]["M6"]["mutants"])
-        self.assertEqual(sorted({g.split("[")[0] for g in self.report["gaps"]}), KNOWN_GAPS)
-        self.assertEqual(self.report["status"], "GAPS")
+    def test_m6_target_weight_tampering_is_now_detected(self):
+        row = self.report["classes"]["M6"]
+        self.assertGreater(row["mutants"], 0)
+        self.assertEqual(row["wrong"], 0)
+        self.assertEqual(KNOWN_GAPS, [])
+        self.assertEqual(self.report["gaps"], [])
+        self.assertEqual(self.report["status"], "PASS")
         self.assertEqual(self.report["not_implemented"], ["M8", "M9"])
+
+    def test_target_weight_findings_name_the_cause(self):
+        with TemporaryDirectory() as tmp:
+            root = test_f2_audit.AuditTests().build_four_cycles(Path(tmp) / "run")
+            orders = [json.loads(x) for x in (root / "orders.jsonl").read_text().splitlines()]
+            orders[0]["target_weight"] = "0.99"
+            (root / "orders.jsonl").write_bytes(b"".join(_json(o) + b"\n" for o in orders))
+            from hashlib import sha256
+            manifest = json.loads((root / "manifest.json").read_text())
+            manifest["files"]["orders.jsonl"] = sha256((root / "orders.jsonl").read_bytes()).hexdigest()
+            (root / "manifest.json").write_bytes(_json(manifest) + b"\n")
+            report = audit_f1_run(root)
+            self.assertEqual(report["status"], "INVALID")
+            self.assertIn("target weight", report["findings"][0])
 
     def test_report_is_stable_in_bytes_and_catalog_is_complete(self):
         again = run_leakage_bench(self.base)
@@ -61,7 +76,7 @@ class LeakageBenchTests(unittest.TestCase):
 
         weakened = run_leakage_bench(self.base, auditor=weak)
         self.assertGreater(weakened["classes"]["M1"]["wrong"], 0)
-        self.assertGreater(weakened["missed"], self.report["missed"])
+        self.assertGreater(weakened["missed"], 0)
 
 
 if __name__ == "__main__":

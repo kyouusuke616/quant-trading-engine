@@ -68,3 +68,9 @@ Três linhas por semana: o que ficou pronto, o que quebrou, o que corta ou adia.
 - **Pronto:** `make setup` + `make check` → 267 testes OK (lint, formato, ambiente); `make core-test` → 250 OK antes da Fase 2. Métricas (retorno, drawdown, giro, exposição) conferidas em `metrics.py`; roadmap corrigido. Benchmark de vazamento: `src/qtre/validation/leakage_bench.py`, `tests/test_f2_leakage_bench.py` (6 testes), `docs/contrato-leakage-bench-v1.md`.
 - **Achado:** M6 (`target_weight` adulterado com hash de manifesto recalculado) **não é detectada** por `audit_f1_run` (16/16 perdidos). Registrado como lacuna; sem alterar o auditor sem aprovação.
 - **Pendente:** M8/M9 (ML); decisão sobre corrigir M6; Fase 3 e 4 do plano de diferenciais; revisão de nomes/docstrings; CI hospedado.
+
+## M6 corrigido no auditor (16/12/2026, escopo aprovado pelo usuário)
+
+- **Pronto:** `_check_target_weights` em `src/qtre/validation/__init__.py`; benchmark agora 100% de detecção (M1–M7), 0 falsos positivos, status `PASS`; teste novo de mensagem do achado. `make core-test` → 257 OK.
+- **Limite:** estratégias não padrão só têm invariantes verificadas (peso em [0, teto], peso positivo único por decisão); peso exato não é recomputado. Lista `checks` do `audit.json` intencionalmente inalterada (bytes de `examples/` preservados).
+- **Pendente:** M8/M9 (ML); recomputar peso por estratégia exigiria registrar parâmetros suficientes no manifesto.

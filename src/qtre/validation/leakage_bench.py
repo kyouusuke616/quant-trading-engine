@@ -30,7 +30,8 @@ CATALOG = {
 }
 NEUTRAL = ("N1", "N2")
 # Classes the current auditor is known not to detect (see docs/contrato-leakage-bench-v1.md).
-KNOWN_GAPS = ["M6"]
+# M6 was closed by the target-weight check in audit_f1_run.
+KNOWN_GAPS: list[str] = []
 
 
 def _read(path: Path) -> list[dict]:

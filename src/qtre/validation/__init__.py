@@ -27,6 +27,47 @@ def _source(row, when, label):
         raise ValueError(f"{label}: source available after use")
 
 
+def _check_target_weights(snapshot, run, orders, decisions) -> None:
+    """Order target weights must match the recomputed portfolio, not just the manifest hashes.
+
+    Default momentum (no recorded strategy) is recomputed exactly: top ten eligible by
+    (-score, id), at least five, weight min(1/n, cap). The equal_weight control is checked
+    separately. For a recorded non-default strategy the strategy object is unavailable to
+    the auditor, so only invariants are enforced: weight in [0, cap] and a single common
+    positive weight per decision. Strategy-specific weights are not recomputed.
+    """
+    control = run.get("control_id")
+    cap = Decimal(run["config"]["max_name_weight"])
+    for order in orders:
+        weight = Decimal(order["target_weight"])
+        if not Decimal(0) <= weight <= cap:
+            raise ValueError(f"order {order['order_id']}: target weight outside [0, cap]")
+    if control == "equal_weight":
+        return
+    for decision_at, window in decisions.items():
+        mine = [o for o in orders if _instant(o["created_at"]) == decision_at]
+        if control == "cash":
+            expected_set, weight = set(), Decimal(0)
+        elif "strategy" in run:
+            positives = {Decimal(o["target_weight"]) for o in mine if Decimal(o["target_weight"]) > 0}
+            if len(positives) > 1:
+                raise ValueError("decision has more than one positive target weight")
+            continue
+        else:
+            ranked = sorted((s for s in momentum_12_2(
+                snapshot, decision_at=decision_at, formation_session=window["formation_session"])
+                if s.eligible), key=lambda s: (-s.score, s.instrument_id))[:10]
+            if len(ranked) < 5:
+                expected_set, weight = set(), Decimal(0)
+            else:
+                expected_set = {s.instrument_id for s in ranked}
+                weight = min(Decimal(1) / len(ranked), cap)
+        for order in mine:
+            expected = weight if order["instrument_id"] in expected_set else Decimal(0)
+            if Decimal(order["target_weight"]) != expected:
+                raise ValueError(f"order {order['order_id']}: target weight mismatch")
+
+
 def audit_f1_run(directory: str | Path) -> dict:
     """Audit F1 inputs and replay, writing a deterministic, versioned report."""
     root = Path(directory)
@@ -70,6 +111,7 @@ def audit_f1_run(directory: str | Path) -> dict:
                     expected = weight if order["instrument_id"] in eligible else Decimal(0)
                     if Decimal(order["target_weight"]) != expected:
                         raise ValueError(f"order {order['order_id']}: equal weight target mismatch")
+        _check_target_weights(snapshot, envelope["run"], orders, decisions)
         by_order = {o["order_id"]: o for o in orders}
         for order in orders:
             label = f"order {order['order_id']}"
