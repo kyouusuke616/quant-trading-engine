@@ -101,29 +101,29 @@ sem valores monetários novos.
 
 ### 2.2 Tarefas
 
-- [ ] 2.1 Escrever `docs/contrato-leakage-bench-v1.md`: catálogo, regra de "uma
+- [x] 2.1 Escrever `docs/contrato-leakage-bench-v1.md`: catálogo, regra de "uma
   violação por mutante", critério de aceite, formato do JSON, política de lacunas.
-- [ ] 2.2 Criar `src/qtre/validation/leakage_bench.py` (somente stdlib, tipado nas
+- [x] 2.2 Criar `src/qtre/validation/leakage_bench.py` (somente stdlib, tipado nas
   fronteiras públicas): funções de mutação puras sobre cópia do diretório; nunca
   altera o original.
-- [ ] 2.3 Enumeração **exaustiva** e limitada: cada mutação aplicada a cada alvo
+- [x] 2.3 Enumeração **exaustiva** e limitada: cada mutação aplicada a cada alvo
   elegível (cada ordem, cada fill, cada barra usada). Sem aleatoriedade; a seed é
   `null` com o motivo "enumeração determinística".
-- [ ] 2.4 Recalcular hashes do manifesto após cada mutação, para que a detecção
+- [x] 2.4 Recalcular hashes do manifesto após cada mutação, para que a detecção
   dependa da lógica causal e não do hash quebrado (exceto em M6, que testa
   justamente o caso de hash recalculado só em parte).
-- [ ] 2.5 Relatório `leakage_bench.json`: por classe, contagem de mutantes,
+- [x] 2.5 Relatório `leakage_bench.json`: por classe, contagem de mutantes,
   detectados, perdidos, falsos positivos nas neutras; hash do catálogo; hash da
   fixture base; limite superior de perda (regra dos três) quando houver zero perdas.
-- [ ] 2.6 Criar `tests/test_f2_leakage_bench.py`: um teste por classe, mais um teste
+- [x] 2.6 Criar `tests/test_f2_leakage_bench.py`: um teste por classe, mais um teste
   de que o relatório é estável em bytes entre duas execuções.
-- [ ] 2.7 Contraprova do próprio benchmark: introduzir de propósito um
+- [x] 2.7 Contraprova do próprio benchmark: introduzir de propósito um
   "auditor enfraquecido" (por exemplo removendo uma verificação via monkeypatch no
   teste) e exigir que o benchmark **falhe**. Isso evita um benchmark que passa
   sempre.
-- [ ] 2.8 Registrar lacunas: qualquer mutante não detectado vira item em
+- [x] 2.8 Registrar lacunas: qualquer mutante não detectado vira item em
   "lacunas conhecidas" no contrato, nunca é removido do catálogo para passar.
-- [ ] 2.9 `make check` e `make core-test`; registrar comandos e resultados.
+- [x] 2.9 `make check` e `make core-test`; registrar comandos e resultados. Parcial: M8/M9 (ML) não implementados; M6 é lacuna real do auditor (ver contrato).
 
 **Critérios de aceite:** 100% de detecção no catálogo declarado, 0 falsos positivos
 nas neutras, teste de auditor enfraquecido falha como esperado, relatório

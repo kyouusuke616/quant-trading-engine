@@ -73,7 +73,7 @@ nenhum item demonstra desempenho B3.
 - [x] Sensibilidade a custos: nove cenários com replay e auditoria (`docs/sensibilidade-custos-f2-v1.md`)
 - [x] Teste de monotonicidade (mais custo, menos retorno líquido), condicional a fills e agenda comparáveis
 - [x] Resumo descritivo F2: custos, cobertura; NAV incompleto impede retorno acumulado (`src/qtre/validation/summary.py`)
-- [~] Métricas: protocolo prevê retorno acumulado líquido, drawdown máximo e duração, giro, exposição — implementação ausente em `src/`
+- [x] Métricas: retorno acumulado, drawdown máximo, giro e exposição (`src/qtre/validation/metrics.py`, `tests/test_f3_metrics.py`) — conferido em 16/12/2026
 - [x] Retorno anualizado, volatilidade, Sharpe (`src/qtre/validation/metrics.py`)
 - [x] Testes de métricas com série pequena calculada à mão (`tests/test_f3_metrics.py`)
 - [x] Gráficos (`src/qtre/validation/charts.py`, `report/figures`)
@@ -157,6 +157,7 @@ nenhum item demonstra desempenho B3.
 - [ ] E2 — gate de qualidade da fonte (acompanha F3)
 - [ ] E3 — impacto de revisões (depende de versões de fonte)
 - [ ] E4 — proteção da janela final (antes de abrir o teste final)
+- [~] Benchmark de vazamento (Fase 2): M1–M5, M7 e neutras OK; M6 é lacuna real do auditor; M8/M9 (ML) pendentes (`docs/contrato-leakage-bench-v1.md`)
 
 **Extensão ML**
 

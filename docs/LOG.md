@@ -62,3 +62,9 @@ Três linhas por semana: o que ficou pronto, o que quebrou, o que corta ou adia.
 - **Pendente:** `make check` local não rodado (CI hospedado passou no PR #26 em `53bb221`); reconstrução de `order_attempts` não captura motivos intermediários (ver contrato).
 - **Corta/adia:** captura dentro do motor (instrumentação) fica fora: exigiria alterar `run_f1`; a derivação pós-execução preserva a lógica financeira.
 
+
+## Pendências sem dados — baseline e Fase 2 (16/12/2026)
+
+- **Pronto:** `make setup` + `make check` → 267 testes OK (lint, formato, ambiente); `make core-test` → 250 OK antes da Fase 2. Métricas (retorno, drawdown, giro, exposição) conferidas em `metrics.py`; roadmap corrigido. Benchmark de vazamento: `src/qtre/validation/leakage_bench.py`, `tests/test_f2_leakage_bench.py` (6 testes), `docs/contrato-leakage-bench-v1.md`.
+- **Achado:** M6 (`target_weight` adulterado com hash de manifesto recalculado) **não é detectada** por `audit_f1_run` (16/16 perdidos). Registrado como lacuna; sem alterar o auditor sem aprovação.
+- **Pendente:** M8/M9 (ML); decisão sobre corrigir M6; Fase 3 e 4 do plano de diferenciais; revisão de nomes/docstrings; CI hospedado.
