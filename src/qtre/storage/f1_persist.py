@@ -60,9 +60,15 @@ def persist_f1_result(storage: Storage, snapshot: Snapshot, result: Mapping[str,
                 price=fill["price"], quantity=fill["quantity"], cost=fill["fees"],
                 slippage=fill["spread_cost"] + fill["slippage_cost"],
             )
+        for fill in result["fills"]:
+            storage.insert_fill_detail(run_id=run_id, fill=fill,
+                                       side=orders[fill["order_id"]]["side"].upper())
+        for seq, event in enumerate(result["ledger"]):
+            storage.insert_ledger_event(run_id=run_id, seq=seq, row=event)
         for row in result["nav"]:
             storage.insert_nav(
                 run_id=run_id, session=row["session"], status=NAV_STATUS[row["status"]],
                 cash=row["cash_brl"], nav=row["nav_brl"],
             )
+            storage.insert_nav_detail(run_id=run_id, row=row)
     return run_id

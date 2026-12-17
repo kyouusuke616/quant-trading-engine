@@ -119,6 +119,72 @@ CREATE TABLE IF NOT EXISTS decision_trace (
   CHECK ((outcome = 'ORDER_CREATED') = (order_id IS NOT NULL)),
   CHECK (outcome <> 'ORDER_CREATED' OR selected = 1)
 ) STRICT""",
+    "fill_detail": """
+CREATE TABLE IF NOT EXISTS fill_detail (
+  run_id         TEXT NOT NULL,
+  fill_id        TEXT NOT NULL,
+  order_id       TEXT NOT NULL,
+  instrument_id  TEXT NOT NULL,
+  session        TEXT NOT NULL,
+  side           TEXT NOT NULL CHECK (side IN ('BUY', 'SELL')),
+  quantity       INTEGER NOT NULL CHECK (quantity > 0),
+  reference_price TEXT NOT NULL,
+  reference_notional TEXT NOT NULL,
+  notional_brl   TEXT NOT NULL,
+  spread_cost    TEXT NOT NULL,
+  slippage_cost  TEXT NOT NULL,
+  fees           TEXT NOT NULL,
+  cash_debit     TEXT,
+  cash_credit    TEXT,
+  basis_removed  TEXT,
+  realized_pnl   TEXT,
+  source_key     TEXT NOT NULL,
+  input_available_at TEXT NOT NULL,
+  model_id       TEXT NOT NULL,
+  PRIMARY KEY (run_id, fill_id),
+  FOREIGN KEY (run_id, order_id) REFERENCES orders(run_id, order_id),
+  CHECK ((side = 'BUY' AND cash_debit IS NOT NULL AND cash_credit IS NULL)
+      OR (side = 'SELL' AND cash_credit IS NOT NULL AND cash_debit IS NULL))
+) STRICT""",
+    "ledger_event": """
+CREATE TABLE IF NOT EXISTS ledger_event (
+  run_id         TEXT NOT NULL REFERENCES run(run_id),
+  seq            INTEGER NOT NULL CHECK (seq >= 0),
+  event_id       TEXT NOT NULL,
+  session        TEXT NOT NULL,
+  kind           TEXT NOT NULL,
+  instrument_id  TEXT NOT NULL,
+  quantity       INTEGER NOT NULL,
+  cost_basis     TEXT NOT NULL,
+  cash_delta     TEXT NOT NULL,
+  cash_brl       TEXT NOT NULL,
+  receivable_brl TEXT NOT NULL,
+  basis_removed  TEXT,
+  realized_pnl   TEXT,
+  PRIMARY KEY (run_id, seq)
+) STRICT""",
+    "nav_detail": """
+CREATE TABLE IF NOT EXISTS nav_detail (
+  run_id         TEXT NOT NULL,
+  session        TEXT NOT NULL,
+  valued_at      TEXT NOT NULL,
+  receivable_brl TEXT NOT NULL,
+  positions_value_brl TEXT,
+  missing_marks  TEXT NOT NULL,
+  PRIMARY KEY (run_id, session),
+  FOREIGN KEY (run_id, session) REFERENCES nav(run_id, session)
+) STRICT""",
+    "nav_mark": """
+CREATE TABLE IF NOT EXISTS nav_mark (
+  run_id         TEXT NOT NULL,
+  session        TEXT NOT NULL,
+  instrument_id  TEXT NOT NULL,
+  quantity       INTEGER NOT NULL CHECK (quantity > 0),
+  price          TEXT NOT NULL,
+  source_key     TEXT NOT NULL,
+  PRIMARY KEY (run_id, session, instrument_id),
+  FOREIGN KEY (run_id, session) REFERENCES nav(run_id, session)
+) STRICT""",
     "run": """
 CREATE TABLE IF NOT EXISTS run (
   run_id         TEXT PRIMARY KEY,

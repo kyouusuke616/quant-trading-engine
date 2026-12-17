@@ -247,6 +247,45 @@ class Storage:
              outcome, order_id, json.dumps(sorted(input_keys), separators=(",", ":"))),
         )
 
+    def insert_fill_detail(self, *, run_id: str, fill: Mapping[str, Any], side: str) -> None:
+        def money(key: str) -> str | None:
+            return None if fill.get(key) is None else format_decimal(fill[key], allow_negative=True)
+        self._insert(
+            "INSERT INTO fill_detail VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (run_id, fill["fill_id"], fill["order_id"], fill["instrument_id"], fill["session"],
+             side, fill["quantity"], money("reference_price"), money("reference_notional"),
+             money("notional_brl"), money("spread_cost"), money("slippage_cost"), money("fees"),
+             money("cash_debit"), money("cash_credit"), money("basis_removed"),
+             money("realized_pnl"), fill["source_key"],
+             format_instant(fill["input_available_at"]), fill["model_id"]),
+        )
+
+    def insert_ledger_event(self, *, run_id: str, seq: int, row: Mapping[str, Any]) -> None:
+        def money(key: str) -> str | None:
+            return None if row.get(key) is None else format_decimal(row[key], allow_negative=True)
+        self._insert(
+            "INSERT INTO ledger_event VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (run_id, seq, row["event_id"], row["session"], row["kind"], row["instrument_id"],
+             row["quantity"], money("cost_basis"), money("cash_delta"), money("cash_brl"),
+             money("receivable_brl"), money("basis_removed"), money("realized_pnl")),
+        )
+
+    def insert_nav_detail(self, *, run_id: str, row: Mapping[str, Any]) -> None:
+        value = row["positions_value_brl"]
+        self._insert(
+            "INSERT INTO nav_detail VALUES (?, ?, ?, ?, ?, ?)",
+            (run_id, row["session"], format_instant(row["valued_at"]),
+             format_decimal(row["receivable_brl"]),
+             None if value is None else format_decimal(value),
+             json.dumps(sorted(row["missing_marks"]), separators=(",", ":"))),
+        )
+        for ident, mark in sorted(row["marks"].items()):
+            self._insert(
+                "INSERT INTO nav_mark VALUES (?, ?, ?, ?, ?, ?)",
+                (run_id, row["session"], ident, mark["quantity"],
+                 format_decimal(mark["price"]), mark["source_key"]),
+            )
+
     def nav_series(self, run_id: str) -> list[dict[str, Any]]:
         rows = self.connection.execute(
             "SELECT session, cash, nav, status FROM nav WHERE run_id = ? ORDER BY session", (run_id,)
