@@ -107,6 +107,7 @@ nenhum item demonstra desempenho B3.
 - [x] Custos 1x a 3x+ para achar onde a estratégia deixa de sobreviver (nove cenários, sintético)
 - [x] Registro de tentativas agregado (N) alimentando o DSR (`AttemptRegistry`, `src/qtre/validation/selection.py`)
 - [x] Mapa de sensibilidade de parâmetros: REGION / ISOLATED / FAIL (`sensitivity_map`); falta rodar em grade real
+- [~] PBO (CSCV), MinTRL e Reality Check informativos (`src/qtre/validation/overfitting.py`, `docs/contrato-overfitting-v1.md`); integração ao veredito depende do G2; SPA e seção no relatório não feitos
 - [x] Deflated Sharpe Ratio com N contado (`src/qtre/validation/inference.py`, oráculo manual); falta aplicar a retornos reais
 - [x] Bootstrap circular em blocos com seed (`block_bootstrap_ci`); limites: dependência fraca, amostra curta não é corrigida
 - [x] Estratégia EWMA de baixa volatilidade + `vol_target_exposure` (escopo aprovado 10/12/2026; `src/qtre/signals/ewma.py`, `docs/preregistro-volatilidade-ewma-v1.md`); `EwmaVolTarget` liga a escala de exposição ao motor via método opcional `exposure_scale` (aprovado 10/12/2026)

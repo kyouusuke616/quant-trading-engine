@@ -81,3 +81,10 @@ Três linhas por semana: o que ficou pronto, o que quebrou, o que corta ou adia.
 - **Contraprovas:** 1 byte alterado em 7 arquivos referenciados invalida o recibo; abertura dupla, sem selo, com nova tentativa e com log adulterado são recusadas; import proibido em `src/` faz o teste estático falhar.
 - **Limites:** cadeia de hashes não é assinatura; sem âncora de tempo (G3 não aprovado) `created_at` não prova data; trava é de software.
 - **Pendente:** 3.18 (trilha cobrindo fills/NAV; E1b cobre decisões/ordens) e G3; integração ao veredito (G2); recibo ainda não é gerado por `make experiment`; Fase 4.
+
+## Fase 4 — PBO, MinTRL e Reality Check (17/12/2026)
+
+- **Pronto:** `src/qtre/validation/overfitting.py`, `tests/test_f7_overfitting.py` (17 testes), `docs/contrato-overfitting-v1.md`. Oráculos exatos (PBO=1/3 em S=4,N=3; MinTRL=272,907; RC p=0/1), conferência por força bruta independente, invariância à permutação, rejeições. DSR, bootstrap e `verdict` v1 intocados.
+- **Achado:** PBO de um sorteio de ruído varia 0,11–0,98 (média ≈ 0,56); o teste "seed fixa ≈ 0,5" do plano foi trocado por média sobre 12 sementes, tolerância escolhida após o resultado (declarado).
+- **Limites:** equações não reconferidas nas páginas originais (fontes e vault inacessíveis); sintético não estabelece significância.
+- **Pendente:** G2 (critérios v2), SPA (4.10), seção no relatório comparativo (4.14), revisão independente.

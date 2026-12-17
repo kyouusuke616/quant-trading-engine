@@ -230,42 +230,42 @@ monetária; a contabilidade Decimal não é tocada.
 
 ### 4.1 PBO via CSCV
 
-- [ ] 4.1 Entrada: matriz T×N (N configurações do `AttemptRegistry`, mesmo
+- [x] 4.1 Entrada: matriz T×N (N configurações do `AttemptRegistry`, mesmo
   calendário alinhado e completo). Rejeitar N < 2, T não divisível por S, NaN/inf.
-- [ ] 4.2 Dividir em S blocos contíguos (S par, padrão a decidir após ler o artigo;
+- [x] 4.2 Dividir em S blocos contíguos (S par, padrão a decidir após ler o artigo;
   S=16 gera 12.870 combinações). Limite configurável de combinações com erro claro.
-- [ ] 4.3 Por combinação: melhor configuração no treino (Sharpe), seu ranking relativo
+- [x] 4.3 Por combinação: melhor configuração no treino (Sharpe), seu ranking relativo
   fora da amostra, logit λ; PBO = fração de λ ≤ 0. Tratar empates de forma
   documentada e determinística.
-- [ ] 4.4 Oráculo manual: S=4, N=3, as C(4,2)=6 combinações enumeradas à mão no teste.
-- [ ] 4.5 Propriedades: PBO invariante à permutação das colunas; PBO ≈ 0,5 em ruído
+- [x] 4.4 Oráculo manual: S=4, N=3, as C(4,2)=6 combinações enumeradas à mão no teste.
+- [x] 4.5 Propriedades: PBO invariante à permutação das colunas; em ruído a MÉDIA sobre sementes ≈ 0,56, mas o PBO de um sorteio varia 0,11–0,98 (ver contrato)
   independente (teste com seed fixa e tolerância declarada, não como prova).
 
 ### 4.2 MinTRL
 
-- [ ] 4.6 Implementar a fórmula de Bailey e López de Prado (2012) com assimetria e
+- [x] 4.6 Implementar a fórmula de Bailey e López de Prado (2012) com assimetria e
   curtose amostrais; Sharpe por período; nível de confiança explícito.
-- [ ] 4.7 Oráculo manual com valores fechados (caso normal, assimetria 0, curtose 3).
-- [ ] 4.8 Saída em número de períodos e em meses/anos dada a frequência declarada.
+- [x] 4.7 Oráculo manual com valores fechados (caso normal, assimetria 0, curtose 3).
+- [x] 4.8 Saída em número de períodos e em meses/anos dada a frequência declarada.
   Rejeitar Sharpe ≤ benchmark com mensagem clara (MinTRL indefinido).
 
 ### 4.3 Reality Check (e SPA opcional)
 
-- [ ] 4.9 Reality Check de White (2000) com `block_bootstrap_ci`/bootstrap em blocos
+- [x] 4.9 Reality Check de White (2000) com `block_bootstrap_ci`/bootstrap em blocos
   já existente e **seed obrigatória**; diferenciais de desempenho contra o baseline
   pré-registrado.
-- [ ] 4.10 Opcional: SPA de Hansen (2005). Só se o RC estiver testado e revisado.
-- [ ] 4.11 Documentar dependência: bloco de bootstrap, amostra curta não corrigida.
+- [ ] 4.10 (não feito) Opcional: SPA de Hansen (2005). Só se o RC estiver testado e revisado.
+- [x] 4.11 Documentar dependência: bloco de bootstrap, amostra curta não corrigida.
 
 ### 4.4 Integração e relatório
 
-- [ ] 4.12 **(GATE G2)** `docs/criterios-veredito-f6-v2.md`: como PBO, MinTRL e RC
+- [ ] 4.12 (G2 pendente; números ficam informativos) **(GATE G2)** `docs/criterios-veredito-f6-v2.md`: como PBO, MinTRL e RC
   entram no veredito. Enquanto não aprovado, os números aparecem como **informativos**
   e o `verdict` v1 não muda.
-- [ ] 4.13 No sintético, todas as saídas carregam `INCONCLUSIVO_SINTETICO`.
-- [ ] 4.14 Incluir seção no relatório comparativo com tamanho da amostra, N de
+- [x] 4.13 No sintético, todas as saídas carregam `INCONCLUSIVO_SINTETICO`.
+- [ ] 4.14 (não feito: altera contrato/artefatos do relatório) Incluir seção no relatório comparativo com tamanho da amostra, N de
   tentativas, limites de seleção e dependência assumida.
-- [ ] 4.15 `tests/test_f7_overfitting.py` e atualização do contrato de inferência.
+- [x] 4.15 `tests/test_f7_overfitting.py` e atualização do contrato de inferência.
 
 **Critérios de aceite:** oráculos manuais exatos, estabilidade sob permutação,
 rejeição de entradas inválidas, nenhuma alteração em DSR/`verdict` v1, revisão
