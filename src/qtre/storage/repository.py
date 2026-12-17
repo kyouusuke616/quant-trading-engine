@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
 import hashlib
@@ -11,6 +12,13 @@ from typing import Any
 from qtre.data.snapshot import Snapshot
 from qtre.storage.schema import STATEMENTS
 
+AVAILABLE_TABLES = {
+    "bars": "bar",
+    "opens": "open_quote",
+    "actions": "corporate_action",
+    "memberships": "membership",
+    "symbols": "symbol_history",
+}
 EXPERIMENT_KINDS = ("HIPOTESE", "TENTATIVA", "SPLIT", "BASELINE")
 
 
@@ -49,60 +57,96 @@ class Storage:
         self.connection = sqlite3.connect(path)
         self.connection.row_factory = sqlite3.Row
         self.connection.execute("PRAGMA foreign_keys = ON")
-        exists = self.connection.execute(
-            "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'snapshot'"
-        ).fetchone()
-        if not exists:
-            with self.connection:
-                for statement in STATEMENTS:
-                    self.connection.execute(statement)
+        self._depth = 0
+        with self.connection:
+            for statement in STATEMENTS:
+                self.connection.execute(statement)
 
     def close(self) -> None:
         self.connection.close()
 
-    def _insert(self, sql: str, values: tuple[Any, ...]) -> None:
+    @contextmanager
+    def transaction(self) -> Iterator[None]:
+        if self._depth:
+            yield
+            return
+        self._depth += 1
         try:
             with self.connection:
-                self.connection.execute(sql, values)
+                yield
         except sqlite3.IntegrityError as error:
             raise StorageError(str(error)) from error
+        finally:
+            self._depth -= 1
+
+    def _insert(self, sql: str, values: tuple[Any, ...]) -> None:
+        with self.transaction():
+            self.connection.execute(sql, values)
+
+    def has_snapshot(self, content_hash: str) -> bool:
+        return self.connection.execute(
+            "SELECT 1 FROM snapshot WHERE content_hash = ?", (content_hash,)
+        ).fetchone() is not None
 
     def insert_snapshot(self, snapshot: Snapshot) -> None:
-        bars = [
-            (
-                snapshot.content_hash, row["instrument_id"], row["session"],
-                format_decimal(row["open"]), format_decimal(row["high"]),
-                format_decimal(row["low"]), format_decimal(row["close"]),
-                row["volume_shares"], format_decimal(row["volume_brl"]), row["currency"],
-                row["source_id"], row["source_version"],
-                format_instant(_to_datetime(row["observed_at"])),
-                format_instant(_to_datetime(row["available_at"])),
-                format_instant(_to_datetime(row["ingested_at"])),
-            )
-            for row in snapshot.payload["bars"]
+        payload = snapshot.payload
+        h = snapshot.content_hash
+        statements: list[tuple[str, list[tuple[Any, ...]]]] = [
+            ("bar", [
+                (h, r["instrument_id"], r["session"],
+                 format_decimal(r["open"]), format_decimal(r["high"]),
+                 format_decimal(r["low"]), format_decimal(r["close"]),
+                 r["volume_shares"], format_decimal(r["volume_brl"]), r["currency"],
+                 *_provenance(r))
+                for r in payload["bars"]]),
+            ("open_quote", [
+                (h, r["instrument_id"], r["session"], format_decimal(r["open_price"]),
+                 r["currency"], int(r["tradable"]), *_provenance(r))
+                for r in payload["opens"]]),
+            ("corporate_action", [
+                (h, r["action_id"], r["instrument_id"], r["kind"],
+                 format_instant(_to_datetime(r["announced_at"])), r["ex_session"],
+                 _optional_decimal(r, "ratio"), _optional_decimal(r, "cash_per_share"),
+                 r.get("pay_session"), _optional_decimal(r, "exit_cash_per_share"),
+                 r.get("record_session"), r.get("successor_id"),
+                 *_provenance(r))
+                for r in payload["actions"]]),
+            ("membership", [
+                (h, r["instrument_id"], r["valid_from"], r["valid_to"], r["status"],
+                 r["reason"], *_provenance(r))
+                for r in payload["memberships"]]),
+            ("symbol_history", [
+                (h, r["instrument_id"], r["ticker"], r["valid_from"], r["valid_to"],
+                 *_provenance(r))
+                for r in payload["symbols"]]),
         ]
-        try:
-            with self.connection:
-                self.connection.execute(
-                    "INSERT INTO snapshot VALUES (?, ?, ?, ?)",
-                    (snapshot.content_hash, snapshot.snapshot_id,
-                     format_instant(snapshot.as_of), snapshot.calendar_id),
-                )
-                self.connection.executemany(
-                    "INSERT INTO bar VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", bars
-                )
-        except sqlite3.IntegrityError as error:
-            raise StorageError(str(error)) from error
+        with self.transaction():
+            self.connection.execute(
+                "INSERT INTO snapshot VALUES (?, ?, ?, ?)",
+                (h, snapshot.snapshot_id, format_instant(snapshot.as_of), snapshot.calendar_id),
+            )
+            for table, rows in statements:
+                if rows:
+                    marks = ", ".join("?" * len(rows[0]))
+                    self.connection.executemany(f"INSERT INTO {table} VALUES ({marks})", rows)
 
-    def bars_available(self, content_hash: str, decision_at: datetime, *,
-                       instrument_id: str | None = None) -> list[dict[str, Any]]:
-        sql = "SELECT * FROM bar WHERE content_hash = ? AND available_at <= ?"
+    def available(self, collection: str, content_hash: str, decision_at: datetime, *,
+                  instrument_id: str | None = None) -> list[dict[str, Any]]:
+        table = AVAILABLE_TABLES.get(collection)
+        if table is None:
+            raise StorageError(f"unknown collection: {collection}")
+        sql = f"SELECT * FROM {table} WHERE content_hash = ? AND available_at <= ?"
         params: list[Any] = [content_hash, format_instant(decision_at)]
         if instrument_id is not None:
             sql += " AND instrument_id = ?"
             params.append(instrument_id)
-        rows = self.connection.execute(sql + " ORDER BY session, instrument_id", params)
-        return [dict(row) for row in rows]
+        order = "session, instrument_id" if collection in ("bars", "opens") else "instrument_id, valid_from" \
+            if collection in ("memberships", "symbols") else "ex_session, action_id"
+        return [dict(row) for row in self.connection.execute(f"{sql} ORDER BY {order}", params)]
+
+    def bars_available(self, content_hash: str, decision_at: datetime, *,
+                       instrument_id: str | None = None) -> list[dict[str, Any]]:
+        return self.available("bars", content_hash, decision_at, instrument_id=instrument_id)
 
     def insert_run(self, *, run_id: str, content_hash: str, config: Mapping[str, Any],
                    code_commit: str, environment: str, started_at: datetime,
@@ -175,6 +219,34 @@ class Storage:
              format_instant(registered_at)),
         )
 
+    def insert_decision_trace(self, *, run_id: str, decision_at: datetime, instrument_id: str,
+                              eligible: bool, reason: str, selected: bool, portfolio_reason: str,
+                              outcome: str, input_keys: list[str],
+                              feature_end_session: str | None = None,
+                              input_max_available_at: datetime | None = None,
+                              score: Any = None, rank: int | None = None,
+                              target_weight: Any = None, order_id: str | None = None) -> None:
+        decision = format_instant(decision_at)
+        known = None if input_max_available_at is None else format_instant(input_max_available_at)
+        if known is not None and known > decision:
+            raise StorageError("input_max_available_at is after decision_at")
+        if order_id is not None:
+            order = self.connection.execute(
+                "SELECT decision_at, instrument_id FROM orders WHERE run_id = ? AND order_id = ?",
+                (run_id, order_id)).fetchone()
+            if order is None:
+                raise StorageError("unknown order")
+            if order["decision_at"] != decision or order["instrument_id"] != instrument_id:
+                raise StorageError("trace row does not match the decision and instrument of its order")
+        self._insert(
+            "INSERT INTO decision_trace VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (run_id, decision, instrument_id, feature_end_session, known, int(eligible), reason,
+             None if score is None else format_decimal(score, allow_negative=True), rank,
+             int(selected), portfolio_reason,
+             None if target_weight is None else format_decimal(target_weight),
+             outcome, order_id, json.dumps(sorted(input_keys), separators=(",", ":"))),
+        )
+
     def nav_series(self, run_id: str) -> list[dict[str, Any]]:
         rows = self.connection.execute(
             "SELECT session, cash, nav, status FROM nav WHERE run_id = ? ORDER BY session", (run_id,)
@@ -184,6 +256,17 @@ class Storage:
              "nav": parse_decimal(row["nav"]), "status": row["status"]}
             for row in rows
         ]
+
+
+def _provenance(row: Mapping[str, Any]) -> tuple[str, str, str, str, str]:
+    return (row["source_id"], row["source_version"],
+            format_instant(_to_datetime(row["observed_at"])),
+            format_instant(_to_datetime(row["available_at"])),
+            format_instant(_to_datetime(row["ingested_at"])))
+
+
+def _optional_decimal(row: Mapping[str, Any], key: str) -> str | None:
+    return format_decimal(row[key]) if key in row and row[key] is not None else None
 
 
 def _to_datetime(value: str) -> datetime:
