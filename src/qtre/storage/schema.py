@@ -52,6 +52,8 @@ CREATE TABLE IF NOT EXISTS corporate_action (
   cash_per_share TEXT,
   pay_session    TEXT,
   exit_cash_per_share TEXT,
+  record_session TEXT,
+  successor_id   TEXT,
   source_id      TEXT NOT NULL,
   source_version TEXT NOT NULL,
   observed_at    TEXT NOT NULL,

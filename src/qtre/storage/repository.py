@@ -108,6 +108,7 @@ class Storage:
                  format_instant(_to_datetime(r["announced_at"])), r["ex_session"],
                  _optional_decimal(r, "ratio"), _optional_decimal(r, "cash_per_share"),
                  r.get("pay_session"), _optional_decimal(r, "exit_cash_per_share"),
+                 r.get("record_session"), r.get("successor_id"),
                  *_provenance(r))
                 for r in payload["actions"]]),
             ("membership", [
@@ -230,7 +231,13 @@ class Storage:
         if known is not None and known > decision:
             raise StorageError("input_max_available_at is after decision_at")
         if order_id is not None:
-            self._decision_at(run_id, order_id)
+            order = self.connection.execute(
+                "SELECT decision_at, instrument_id FROM orders WHERE run_id = ? AND order_id = ?",
+                (run_id, order_id)).fetchone()
+            if order is None:
+                raise StorageError("unknown order")
+            if order["decision_at"] != decision or order["instrument_id"] != instrument_id:
+                raise StorageError("trace row does not match the decision and instrument of its order")
         self._insert(
             "INSERT INTO decision_trace VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (run_id, decision, instrument_id, feature_end_session, known, int(eligible), reason,

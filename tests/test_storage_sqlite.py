@@ -253,3 +253,30 @@ class StoragePhaseTwoTests(unittest.TestCase):
         stored = next(r for r in self.db.available("actions", snapshot.content_hash, snapshot.as_of)
                       if r["action_id"] == "A-DELIST")
         self.assertEqual(Decimal(stored["exit_cash_per_share"]), Decimal("7.25"))
+
+    def test_optional_record_session_and_successor_are_preserved(self) -> None:
+        import json
+        from qtre.data.snapshot import parse_snapshot
+        payload = json.loads((EXAMPLES / "synthetic_adverse_v1.json").read_text())
+        payload["snapshot_id"] = "optional-fields"
+        for collection in payload.values():
+            if isinstance(collection, list):
+                for row in collection:
+                    if isinstance(row, dict) and "snapshot_id" in row:
+                        row["snapshot_id"] = "optional-fields"
+        split = next(r for r in payload["actions"] if r["kind"] == "split")
+        split["record_session"] = split["ex_session"]
+        split["successor_id"] = "SYN-NEW"
+        snapshot = parse_snapshot(payload)
+        self.db.insert_snapshot(snapshot)
+        stored = next(r for r in self.db.available("actions", snapshot.content_hash, snapshot.as_of)
+                      if r["action_id"] == split["action_id"])
+        self.assertEqual(stored["record_session"], split["ex_session"])
+        self.assertEqual(stored["successor_id"], "SYN-NEW")
+
+    def test_trace_must_match_its_order_decision_and_instrument(self) -> None:
+        with self.assertRaises(StorageError):
+            self.trace(decision_at=T0 + timedelta(days=1), input_max_available_at=T0)
+        with self.assertRaises(StorageError):
+            self.trace(instrument_id="SYN-002")
+        self.trace()
