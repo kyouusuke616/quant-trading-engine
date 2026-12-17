@@ -62,3 +62,29 @@ Três linhas por semana: o que ficou pronto, o que quebrou, o que corta ou adia.
 - **Pendente:** `make check` local não rodado (CI hospedado passou no PR #26 em `53bb221`); reconstrução de `order_attempts` não captura motivos intermediários (ver contrato).
 - **Corta/adia:** captura dentro do motor (instrumentação) fica fora: exigiria alterar `run_f1`; a derivação pós-execução preserva a lógica financeira.
 
+
+## Pendências sem dados — baseline e Fase 2 (16/12/2026)
+
+- **Pronto:** `make setup` + `make check` → 267 testes OK (lint, formato, ambiente); `make core-test` → 250 OK antes da Fase 2. Métricas (retorno, drawdown, giro, exposição) conferidas em `metrics.py`; roadmap corrigido. Benchmark de vazamento: `src/qtre/validation/leakage_bench.py`, `tests/test_f2_leakage_bench.py` (6 testes), `docs/contrato-leakage-bench-v1.md`.
+- **Achado:** M6 (`target_weight` adulterado com hash de manifesto recalculado) **não é detectada** por `audit_f1_run` (16/16 perdidos). Registrado como lacuna; sem alterar o auditor sem aprovação.
+- **Pendente:** M8/M9 (ML); decisão sobre corrigir M6; Fase 3 e 4 do plano de diferenciais; revisão de nomes/docstrings; CI hospedado.
+
+## M6 corrigido no auditor (16/12/2026, escopo aprovado pelo usuário)
+
+- **Pronto:** `_check_target_weights` em `src/qtre/validation/__init__.py`; benchmark agora 100% de detecção (M1–M7), 0 falsos positivos, status `PASS`; teste novo de mensagem do achado. `make core-test` → 257 OK.
+- **Limite:** estratégias não padrão só têm invariantes verificadas (peso em [0, teto], peso positivo único por decisão); peso exato não é recomputado. Lista `checks` do `audit.json` intencionalmente inalterada (bytes de `examples/` preservados).
+- **Pendente:** M8/M9 (ML); recomputar peso por estratégia exigiria registrar parâmetros suficientes no manifesto.
+
+## Fase 3 — recibo de reprodutibilidade e trava da janela final (17/12/2026)
+
+- **Pronto:** `src/qtre/reporting/receipt.py` (recibo + `verify_receipt`), `tools/qtre_verify.py` (exit 0/1/2, roda com `python -I`), `src/qtre/validation/final_window.py` (selo, abertura única, log encadeado), `tests/test_e4_receipt.py` e `tests/test_e4_final_window.py` (14 testes), `docs/contrato-selo-reprodutibilidade-v1.md`. `make core-test` → 274 OK.
+- **Contraprovas:** 1 byte alterado em 7 arquivos referenciados invalida o recibo; abertura dupla, sem selo, com nova tentativa e com log adulterado são recusadas; import proibido em `src/` faz o teste estático falhar.
+- **Limites:** cadeia de hashes não é assinatura; sem âncora de tempo (G3 não aprovado) `created_at` não prova data; trava é de software.
+- **Pendente:** 3.18 (trilha cobrindo fills/NAV; E1b cobre decisões/ordens) e G3; integração ao veredito (G2); recibo ainda não é gerado por `make experiment`; Fase 4.
+
+## Fase 4 — PBO, MinTRL e Reality Check (17/12/2026)
+
+- **Pronto:** `src/qtre/validation/overfitting.py`, `tests/test_f7_overfitting.py` (17 testes), `docs/contrato-overfitting-v1.md`. Oráculos exatos (PBO=1/3 em S=4,N=3; MinTRL=272,907; RC p=0/1), conferência por força bruta independente, invariância à permutação, rejeições. DSR, bootstrap e `verdict` v1 intocados.
+- **Achado:** PBO de um sorteio de ruído varia 0,11–0,98 (média ≈ 0,56); o teste "seed fixa ≈ 0,5" do plano foi trocado por média sobre 12 sementes, tolerância escolhida após o resultado (declarado).
+- **Limites:** equações não reconferidas nas páginas originais (fontes e vault inacessíveis); sintético não estabelece significância.
+- **Pendente:** G2 (critérios v2), SPA (4.10), seção no relatório comparativo (4.14), revisão independente.

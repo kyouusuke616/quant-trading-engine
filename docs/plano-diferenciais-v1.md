@@ -101,29 +101,29 @@ sem valores monetários novos.
 
 ### 2.2 Tarefas
 
-- [ ] 2.1 Escrever `docs/contrato-leakage-bench-v1.md`: catálogo, regra de "uma
+- [x] 2.1 Escrever `docs/contrato-leakage-bench-v1.md`: catálogo, regra de "uma
   violação por mutante", critério de aceite, formato do JSON, política de lacunas.
-- [ ] 2.2 Criar `src/qtre/validation/leakage_bench.py` (somente stdlib, tipado nas
+- [x] 2.2 Criar `src/qtre/validation/leakage_bench.py` (somente stdlib, tipado nas
   fronteiras públicas): funções de mutação puras sobre cópia do diretório; nunca
   altera o original.
-- [ ] 2.3 Enumeração **exaustiva** e limitada: cada mutação aplicada a cada alvo
+- [x] 2.3 Enumeração **exaustiva** e limitada: cada mutação aplicada a cada alvo
   elegível (cada ordem, cada fill, cada barra usada). Sem aleatoriedade; a seed é
   `null` com o motivo "enumeração determinística".
-- [ ] 2.4 Recalcular hashes do manifesto após cada mutação, para que a detecção
+- [x] 2.4 Recalcular hashes do manifesto após cada mutação, para que a detecção
   dependa da lógica causal e não do hash quebrado (exceto em M6, que testa
   justamente o caso de hash recalculado só em parte).
-- [ ] 2.5 Relatório `leakage_bench.json`: por classe, contagem de mutantes,
+- [x] 2.5 Relatório `leakage_bench.json`: por classe, contagem de mutantes,
   detectados, perdidos, falsos positivos nas neutras; hash do catálogo; hash da
   fixture base; limite superior de perda (regra dos três) quando houver zero perdas.
-- [ ] 2.6 Criar `tests/test_f2_leakage_bench.py`: um teste por classe, mais um teste
+- [x] 2.6 Criar `tests/test_f2_leakage_bench.py`: um teste por classe, mais um teste
   de que o relatório é estável em bytes entre duas execuções.
-- [ ] 2.7 Contraprova do próprio benchmark: introduzir de propósito um
+- [x] 2.7 Contraprova do próprio benchmark: introduzir de propósito um
   "auditor enfraquecido" (por exemplo removendo uma verificação via monkeypatch no
   teste) e exigir que o benchmark **falhe**. Isso evita um benchmark que passa
   sempre.
-- [ ] 2.8 Registrar lacunas: qualquer mutante não detectado vira item em
+- [x] 2.8 Registrar lacunas: qualquer mutante não detectado vira item em
   "lacunas conhecidas" no contrato, nunca é removido do catálogo para passar.
-- [ ] 2.9 `make check` e `make core-test`; registrar comandos e resultados.
+- [x] 2.9 `make check` e `make core-test`; registrar comandos e resultados. Parcial: M8/M9 (ML) não implementados; M6 achado e corrigido no auditor em 16/12/2026 (ver contrato).
 
 **Critérios de aceite:** 100% de detecção no catálogo declarado, 0 falsos positivos
 nas neutras, teste de auditor enfraquecido falha como esperado, relatório
@@ -152,40 +152,40 @@ experimento é íntegro e que a janela final não foi aberta fora do protocolo.
 
 Campos (todos serializados em JSON canônico; Decimais como string):
 
-- [ ] 3.1 `schema_version`, `run_id`, `created_at` (informativo, ver limite de tempo).
-- [ ] 3.2 Dataset: hash do manifesto do snapshot, intervalo de datas, versão.
-- [ ] 3.3 Configuração: `config_hash` (reaproveitar `decision_trail.config_hash`).
-- [ ] 3.4 Identidade do código: commit do git, indicador de alterações não
+- [x] 3.1 `schema_version`, `run_id`, `created_at` (informativo, ver limite de tempo).
+- [x] 3.2 Dataset: hash do manifesto do snapshot, intervalo de datas, versão.
+- [x] 3.3 Configuração: `config_hash` (reaproveitar `decision_trail.config_hash`).
+- [x] 3.4 Identidade do código: commit do git, indicador de alterações não
   commitadas, versão do Python, plataforma. Se houver alterações sujas, o recibo
   marca `dirty: true` e o verificador relata, em vez de esconder.
-- [ ] 3.5 Aleatoriedade: seeds por componente estocástico, ou `null` com o motivo
+- [x] 3.5 Aleatoriedade: seeds por componente estocástico, ou `null` com o motivo
   para os determinísticos.
-- [ ] 3.6 Tentativas: `AttemptRegistry.digest()` e `len(registry)`.
-- [ ] 3.7 Trilha: hash da cabeça da cadeia (E1) e número de registros.
-- [ ] 3.8 Execução: SHA-256 do manifesto F1 e do `audit.json`.
-- [ ] 3.9 Pré-registro: hash de cada documento de protocolo/pré-registro e dos
+- [x] 3.6 Tentativas: `AttemptRegistry.digest()` e `len(registry)`.
+- [x] 3.7 Trilha: hash da cabeça da cadeia (E1) e número de registros.
+- [x] 3.8 Execução: SHA-256 do manifesto F1 e do `audit.json`.
+- [x] 3.9 Pré-registro (documentos e cortes; integração ao veredito v2 depende do G2): hash de cada documento de protocolo/pré-registro e dos
   cortes cronológicos.
 
 ### 3.2 Verificador (`tools/qtre_verify.py`)
 
-- [ ] 3.10 Somente stdlib. Recalcula: cadeia da trilha (`verify_jsonl`), digest do
+- [x] 3.10 Somente stdlib. Recalcula: cadeia da trilha (`verify_jsonl`), digest do
   registro, hashes dos arquivos, e reexecuta `audit_f1_run` comparando os bytes do
   `audit.json`.
-- [ ] 3.11 Códigos de saída: 0 válido, 1 inválido, 2 entrada ilegível (mesmo padrão
+- [x] 3.11 Códigos de saída: 0 válido, 1 inválido, 2 entrada ilegível (mesmo padrão
   da auditoria).
-- [ ] 3.12 Relatório legível dizendo **qual** verificação falhou.
+- [x] 3.12 Relatório legível dizendo **qual** verificação falhou.
 
 ### 3.3 Trava da janela final — E4 (`FinalWindowGuard`)
 
-- [ ] 3.13 **Selo de pré-registro:** objeto com hash do protocolo, dos cortes e do
+- [x] 3.13 **Selo de pré-registro:** objeto com hash do protocolo, dos cortes e do
   digest do registro, criado antes de qualquer abertura.
-- [ ] 3.14 Abertura exige selo válido; grava entrada em `access_log.jsonl`
+- [x] 3.14 Abertura exige selo válido; grava entrada em `access_log.jsonl`
   (append-only, hash encadeado como a trilha).
-- [ ] 3.15 Recusa segunda abertura; recusa abertura se o digest do registro mudou
+- [x] 3.15 Recusa segunda abertura; recusa abertura se o digest do registro mudou
   depois do selo (novas tentativas invalidam o selo).
-- [ ] 3.16 Dados do teste final em arquivo/manifesto **separado**; o código de
+- [x] 3.16 Dados do teste final em arquivo/manifesto **separado**; o código de
   desenvolvimento não os lê.
-- [ ] 3.17 Teste estático (leitura do código-fonte por `ast`) que falha se módulo de
+- [x] 3.17 Teste estático (leitura do código-fonte por `ast`) que falha se módulo de
   desenvolvimento importar o caminho do teste final.
 
 ### 3.4 Dependências e integração
@@ -199,12 +199,12 @@ Campos (todos serializados em JSON canônico; Decimais como string):
 
 ### 3.5 Testes (`tests/test_e4_receipt.py`, `tests/test_e4_final_window.py`)
 
-- [ ] 3.20 Recibo válido verifica; alterar 1 byte em qualquer arquivo referenciado
+- [x] 3.20 Recibo válido verifica; alterar 1 byte em qualquer arquivo referenciado
   faz o verificador falhar.
-- [ ] 3.21 Abrir a janela duas vezes, sem selo, e depois de adicionar tentativa:
+- [x] 3.21 Abrir a janela duas vezes, sem selo, e depois de adicionar tentativa:
   todas recusadas.
-- [ ] 3.22 Adulterar um registro do log de acesso quebra a cadeia.
-- [ ] 3.23 Verificador roda com `python -I` em ambiente sem dependências de
+- [x] 3.22 Adulterar um registro do log de acesso quebra a cadeia.
+- [x] 3.23 Verificador roda com `python -I` em ambiente sem dependências de
   desenvolvimento (`make core-test`).
 
 **Critérios de aceite:** contraprovas 3.20–3.23 passam; verificação independente
@@ -230,42 +230,42 @@ monetária; a contabilidade Decimal não é tocada.
 
 ### 4.1 PBO via CSCV
 
-- [ ] 4.1 Entrada: matriz T×N (N configurações do `AttemptRegistry`, mesmo
+- [x] 4.1 Entrada: matriz T×N (N configurações do `AttemptRegistry`, mesmo
   calendário alinhado e completo). Rejeitar N < 2, T não divisível por S, NaN/inf.
-- [ ] 4.2 Dividir em S blocos contíguos (S par, padrão a decidir após ler o artigo;
+- [x] 4.2 Dividir em S blocos contíguos (S par, padrão a decidir após ler o artigo;
   S=16 gera 12.870 combinações). Limite configurável de combinações com erro claro.
-- [ ] 4.3 Por combinação: melhor configuração no treino (Sharpe), seu ranking relativo
+- [x] 4.3 Por combinação: melhor configuração no treino (Sharpe), seu ranking relativo
   fora da amostra, logit λ; PBO = fração de λ ≤ 0. Tratar empates de forma
   documentada e determinística.
-- [ ] 4.4 Oráculo manual: S=4, N=3, as C(4,2)=6 combinações enumeradas à mão no teste.
-- [ ] 4.5 Propriedades: PBO invariante à permutação das colunas; PBO ≈ 0,5 em ruído
+- [x] 4.4 Oráculo manual: S=4, N=3, as C(4,2)=6 combinações enumeradas à mão no teste.
+- [x] 4.5 Propriedades: PBO invariante à permutação das colunas; em ruído a MÉDIA sobre sementes ≈ 0,56, mas o PBO de um sorteio varia 0,11–0,98 (ver contrato)
   independente (teste com seed fixa e tolerância declarada, não como prova).
 
 ### 4.2 MinTRL
 
-- [ ] 4.6 Implementar a fórmula de Bailey e López de Prado (2012) com assimetria e
+- [x] 4.6 Implementar a fórmula de Bailey e López de Prado (2012) com assimetria e
   curtose amostrais; Sharpe por período; nível de confiança explícito.
-- [ ] 4.7 Oráculo manual com valores fechados (caso normal, assimetria 0, curtose 3).
-- [ ] 4.8 Saída em número de períodos e em meses/anos dada a frequência declarada.
+- [x] 4.7 Oráculo manual com valores fechados (caso normal, assimetria 0, curtose 3).
+- [x] 4.8 Saída em número de períodos e em meses/anos dada a frequência declarada.
   Rejeitar Sharpe ≤ benchmark com mensagem clara (MinTRL indefinido).
 
 ### 4.3 Reality Check (e SPA opcional)
 
-- [ ] 4.9 Reality Check de White (2000) com `block_bootstrap_ci`/bootstrap em blocos
+- [x] 4.9 Reality Check de White (2000) com `block_bootstrap_ci`/bootstrap em blocos
   já existente e **seed obrigatória**; diferenciais de desempenho contra o baseline
   pré-registrado.
-- [ ] 4.10 Opcional: SPA de Hansen (2005). Só se o RC estiver testado e revisado.
-- [ ] 4.11 Documentar dependência: bloco de bootstrap, amostra curta não corrigida.
+- [ ] 4.10 (não feito) Opcional: SPA de Hansen (2005). Só se o RC estiver testado e revisado.
+- [x] 4.11 Documentar dependência: bloco de bootstrap, amostra curta não corrigida.
 
 ### 4.4 Integração e relatório
 
-- [ ] 4.12 **(GATE G2)** `docs/criterios-veredito-f6-v2.md`: como PBO, MinTRL e RC
+- [ ] 4.12 (G2 pendente; números ficam informativos) **(GATE G2)** `docs/criterios-veredito-f6-v2.md`: como PBO, MinTRL e RC
   entram no veredito. Enquanto não aprovado, os números aparecem como **informativos**
   e o `verdict` v1 não muda.
-- [ ] 4.13 No sintético, todas as saídas carregam `INCONCLUSIVO_SINTETICO`.
-- [ ] 4.14 Incluir seção no relatório comparativo com tamanho da amostra, N de
+- [x] 4.13 No sintético, todas as saídas carregam `INCONCLUSIVO_SINTETICO`.
+- [ ] 4.14 (não feito: altera contrato/artefatos do relatório) Incluir seção no relatório comparativo com tamanho da amostra, N de
   tentativas, limites de seleção e dependência assumida.
-- [ ] 4.15 `tests/test_f7_overfitting.py` e atualização do contrato de inferência.
+- [x] 4.15 `tests/test_f7_overfitting.py` e atualização do contrato de inferência.
 
 **Critérios de aceite:** oráculos manuais exatos, estabilidade sob permutação,
 rejeição de entradas inválidas, nenhuma alteração em DSR/`verdict` v1, revisão

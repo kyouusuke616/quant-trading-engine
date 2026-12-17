@@ -73,7 +73,7 @@ nenhum item demonstra desempenho B3.
 - [x] Sensibilidade a custos: nove cenários com replay e auditoria (`docs/sensibilidade-custos-f2-v1.md`)
 - [x] Teste de monotonicidade (mais custo, menos retorno líquido), condicional a fills e agenda comparáveis
 - [x] Resumo descritivo F2: custos, cobertura; NAV incompleto impede retorno acumulado (`src/qtre/validation/summary.py`)
-- [~] Métricas: protocolo prevê retorno acumulado líquido, drawdown máximo e duração, giro, exposição — implementação ausente em `src/`
+- [x] Métricas: retorno acumulado, drawdown máximo, giro e exposição (`src/qtre/validation/metrics.py`, `tests/test_f3_metrics.py`) — conferido em 16/12/2026
 - [x] Retorno anualizado, volatilidade, Sharpe (`src/qtre/validation/metrics.py`)
 - [x] Testes de métricas com série pequena calculada à mão (`tests/test_f3_metrics.py`)
 - [x] Gráficos (`src/qtre/validation/charts.py`, `report/figures`)
@@ -107,6 +107,7 @@ nenhum item demonstra desempenho B3.
 - [x] Custos 1x a 3x+ para achar onde a estratégia deixa de sobreviver (nove cenários, sintético)
 - [x] Registro de tentativas agregado (N) alimentando o DSR (`AttemptRegistry`, `src/qtre/validation/selection.py`)
 - [x] Mapa de sensibilidade de parâmetros: REGION / ISOLATED / FAIL (`sensitivity_map`); falta rodar em grade real
+- [~] PBO (CSCV), MinTRL e Reality Check informativos (`src/qtre/validation/overfitting.py`, `docs/contrato-overfitting-v1.md`); integração ao veredito depende do G2; SPA e seção no relatório não feitos
 - [x] Deflated Sharpe Ratio com N contado (`src/qtre/validation/inference.py`, oráculo manual); falta aplicar a retornos reais
 - [x] Bootstrap circular em blocos com seed (`block_bootstrap_ci`); limites: dependência fraca, amostra curta não é corrigida
 - [x] Estratégia EWMA de baixa volatilidade + `vol_target_exposure` (escopo aprovado 10/12/2026; `src/qtre/signals/ewma.py`, `docs/preregistro-volatilidade-ewma-v1.md`); `EwmaVolTarget` liga a escala de exposição ao motor via método opcional `exposure_scale` (aprovado 10/12/2026)
@@ -156,7 +157,8 @@ nenhum item demonstra desempenho B3.
 - [~] E1 — trilha de decisão: módulo `decision_trail.py` (cadeia de hash) e `f1_trail.py` (E1b: `decision_trace`/`order_attempts` derivados do motor, somente leitura, 10 testes); contraprova com suspenso/dado tardio feita; falta captura intermediária de motivos
 - [ ] E2 — gate de qualidade da fonte (acompanha F3)
 - [ ] E3 — impacto de revisões (depende de versões de fonte)
-- [ ] E4 — proteção da janela final (antes de abrir o teste final)
+- [~] E4 — recibo de reprodutibilidade, verificador e trava da janela final implementados (`docs/contrato-selo-reprodutibilidade-v1.md`); sem âncora externa de tempo (G3); ainda sem dados finais reais
+- [~] Benchmark de vazamento (Fase 2): M1–M7 e neutras OK (M6 corrigido em 16/12/2026; estratégias não padrão só com invariantes); M8/M9 (ML) pendentes (`docs/contrato-leakage-bench-v1.md`)
 
 **Extensão ML**
 
