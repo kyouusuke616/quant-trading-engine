@@ -16,3 +16,6 @@ next-env.d.ts
 
 # Ferramentas locais de agente (não fazem parte do projeto)
 .claude/
+*.db
+*.sqlite
+*.sqlite3
