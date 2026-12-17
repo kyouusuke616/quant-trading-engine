@@ -12,7 +12,9 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--input", default="data/b3/cotahist")
     ap.add_argument("--db", default="data/b3/bars_raw.sqlite")
-    ap.add_argument("--verify", action="store_true", help="only re-check the database against the files")
+    ap.add_argument(
+        "--verify", action="store_true", help="only re-check the database against the files"
+    )
     args = ap.parse_args()
     conn = connect(args.db)
     failed = False
