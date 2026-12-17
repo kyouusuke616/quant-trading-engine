@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
 import hashlib
@@ -56,6 +57,7 @@ class Storage:
         self.connection = sqlite3.connect(path)
         self.connection.row_factory = sqlite3.Row
         self.connection.execute("PRAGMA foreign_keys = ON")
+        self._depth = 0
         with self.connection:
             for statement in STATEMENTS:
                 self.connection.execute(statement)
@@ -63,12 +65,28 @@ class Storage:
     def close(self) -> None:
         self.connection.close()
 
-    def _insert(self, sql: str, values: tuple[Any, ...]) -> None:
+    @contextmanager
+    def transaction(self) -> Iterator[None]:
+        if self._depth:
+            yield
+            return
+        self._depth += 1
         try:
             with self.connection:
-                self.connection.execute(sql, values)
+                yield
         except sqlite3.IntegrityError as error:
             raise StorageError(str(error)) from error
+        finally:
+            self._depth -= 1
+
+    def _insert(self, sql: str, values: tuple[Any, ...]) -> None:
+        with self.transaction():
+            self.connection.execute(sql, values)
+
+    def has_snapshot(self, content_hash: str) -> bool:
+        return self.connection.execute(
+            "SELECT 1 FROM snapshot WHERE content_hash = ?", (content_hash,)
+        ).fetchone() is not None
 
     def insert_snapshot(self, snapshot: Snapshot) -> None:
         payload = snapshot.payload
@@ -101,18 +119,15 @@ class Storage:
                  *_provenance(r))
                 for r in payload["symbols"]]),
         ]
-        try:
-            with self.connection:
-                self.connection.execute(
-                    "INSERT INTO snapshot VALUES (?, ?, ?, ?)",
-                    (h, snapshot.snapshot_id, format_instant(snapshot.as_of), snapshot.calendar_id),
-                )
-                for table, rows in statements:
-                    if rows:
-                        marks = ", ".join("?" * len(rows[0]))
-                        self.connection.executemany(f"INSERT INTO {table} VALUES ({marks})", rows)
-        except sqlite3.IntegrityError as error:
-            raise StorageError(str(error)) from error
+        with self.transaction():
+            self.connection.execute(
+                "INSERT INTO snapshot VALUES (?, ?, ?, ?)",
+                (h, snapshot.snapshot_id, format_instant(snapshot.as_of), snapshot.calendar_id),
+            )
+            for table, rows in statements:
+                if rows:
+                    marks = ", ".join("?" * len(rows[0]))
+                    self.connection.executemany(f"INSERT INTO {table} VALUES ({marks})", rows)
 
     def available(self, collection: str, content_hash: str, decision_at: datetime, *,
                   instrument_id: str | None = None) -> list[dict[str, Any]]:
