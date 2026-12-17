@@ -74,3 +74,10 @@ Três linhas por semana: o que ficou pronto, o que quebrou, o que corta ou adia.
 - **Pronto:** `_check_target_weights` em `src/qtre/validation/__init__.py`; benchmark agora 100% de detecção (M1–M7), 0 falsos positivos, status `PASS`; teste novo de mensagem do achado. `make core-test` → 257 OK.
 - **Limite:** estratégias não padrão só têm invariantes verificadas (peso em [0, teto], peso positivo único por decisão); peso exato não é recomputado. Lista `checks` do `audit.json` intencionalmente inalterada (bytes de `examples/` preservados).
 - **Pendente:** M8/M9 (ML); recomputar peso por estratégia exigiria registrar parâmetros suficientes no manifesto.
+
+## Fase 3 — recibo de reprodutibilidade e trava da janela final (17/12/2026)
+
+- **Pronto:** `src/qtre/reporting/receipt.py` (recibo + `verify_receipt`), `tools/qtre_verify.py` (exit 0/1/2, roda com `python -I`), `src/qtre/validation/final_window.py` (selo, abertura única, log encadeado), `tests/test_e4_receipt.py` e `tests/test_e4_final_window.py` (14 testes), `docs/contrato-selo-reprodutibilidade-v1.md`. `make core-test` → 274 OK.
+- **Contraprovas:** 1 byte alterado em 7 arquivos referenciados invalida o recibo; abertura dupla, sem selo, com nova tentativa e com log adulterado são recusadas; import proibido em `src/` faz o teste estático falhar.
+- **Limites:** cadeia de hashes não é assinatura; sem âncora de tempo (G3 não aprovado) `created_at` não prova data; trava é de software.
+- **Pendente:** 3.18 (trilha cobrindo fills/NAV; E1b cobre decisões/ordens) e G3; integração ao veredito (G2); recibo ainda não é gerado por `make experiment`; Fase 4.

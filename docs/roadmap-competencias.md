@@ -156,7 +156,7 @@ nenhum item demonstra desempenho B3.
 - [~] E1 — trilha de decisão: módulo `decision_trail.py` (cadeia de hash) e `f1_trail.py` (E1b: `decision_trace`/`order_attempts` derivados do motor, somente leitura, 10 testes); contraprova com suspenso/dado tardio feita; falta captura intermediária de motivos
 - [ ] E2 — gate de qualidade da fonte (acompanha F3)
 - [ ] E3 — impacto de revisões (depende de versões de fonte)
-- [ ] E4 — proteção da janela final (antes de abrir o teste final)
+- [~] E4 — recibo de reprodutibilidade, verificador e trava da janela final implementados (`docs/contrato-selo-reprodutibilidade-v1.md`); sem âncora externa de tempo (G3); ainda sem dados finais reais
 - [~] Benchmark de vazamento (Fase 2): M1–M7 e neutras OK (M6 corrigido em 16/12/2026; estratégias não padrão só com invariantes); M8/M9 (ML) pendentes (`docs/contrato-leakage-bench-v1.md`)
 
 **Extensão ML**

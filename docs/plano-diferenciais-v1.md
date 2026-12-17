@@ -152,40 +152,40 @@ experimento é íntegro e que a janela final não foi aberta fora do protocolo.
 
 Campos (todos serializados em JSON canônico; Decimais como string):
 
-- [ ] 3.1 `schema_version`, `run_id`, `created_at` (informativo, ver limite de tempo).
-- [ ] 3.2 Dataset: hash do manifesto do snapshot, intervalo de datas, versão.
-- [ ] 3.3 Configuração: `config_hash` (reaproveitar `decision_trail.config_hash`).
-- [ ] 3.4 Identidade do código: commit do git, indicador de alterações não
+- [x] 3.1 `schema_version`, `run_id`, `created_at` (informativo, ver limite de tempo).
+- [x] 3.2 Dataset: hash do manifesto do snapshot, intervalo de datas, versão.
+- [x] 3.3 Configuração: `config_hash` (reaproveitar `decision_trail.config_hash`).
+- [x] 3.4 Identidade do código: commit do git, indicador de alterações não
   commitadas, versão do Python, plataforma. Se houver alterações sujas, o recibo
   marca `dirty: true` e o verificador relata, em vez de esconder.
-- [ ] 3.5 Aleatoriedade: seeds por componente estocástico, ou `null` com o motivo
+- [x] 3.5 Aleatoriedade: seeds por componente estocástico, ou `null` com o motivo
   para os determinísticos.
-- [ ] 3.6 Tentativas: `AttemptRegistry.digest()` e `len(registry)`.
-- [ ] 3.7 Trilha: hash da cabeça da cadeia (E1) e número de registros.
-- [ ] 3.8 Execução: SHA-256 do manifesto F1 e do `audit.json`.
-- [ ] 3.9 Pré-registro: hash de cada documento de protocolo/pré-registro e dos
+- [x] 3.6 Tentativas: `AttemptRegistry.digest()` e `len(registry)`.
+- [x] 3.7 Trilha: hash da cabeça da cadeia (E1) e número de registros.
+- [x] 3.8 Execução: SHA-256 do manifesto F1 e do `audit.json`.
+- [x] 3.9 Pré-registro (documentos e cortes; integração ao veredito v2 depende do G2): hash de cada documento de protocolo/pré-registro e dos
   cortes cronológicos.
 
 ### 3.2 Verificador (`tools/qtre_verify.py`)
 
-- [ ] 3.10 Somente stdlib. Recalcula: cadeia da trilha (`verify_jsonl`), digest do
+- [x] 3.10 Somente stdlib. Recalcula: cadeia da trilha (`verify_jsonl`), digest do
   registro, hashes dos arquivos, e reexecuta `audit_f1_run` comparando os bytes do
   `audit.json`.
-- [ ] 3.11 Códigos de saída: 0 válido, 1 inválido, 2 entrada ilegível (mesmo padrão
+- [x] 3.11 Códigos de saída: 0 válido, 1 inválido, 2 entrada ilegível (mesmo padrão
   da auditoria).
-- [ ] 3.12 Relatório legível dizendo **qual** verificação falhou.
+- [x] 3.12 Relatório legível dizendo **qual** verificação falhou.
 
 ### 3.3 Trava da janela final — E4 (`FinalWindowGuard`)
 
-- [ ] 3.13 **Selo de pré-registro:** objeto com hash do protocolo, dos cortes e do
+- [x] 3.13 **Selo de pré-registro:** objeto com hash do protocolo, dos cortes e do
   digest do registro, criado antes de qualquer abertura.
-- [ ] 3.14 Abertura exige selo válido; grava entrada em `access_log.jsonl`
+- [x] 3.14 Abertura exige selo válido; grava entrada em `access_log.jsonl`
   (append-only, hash encadeado como a trilha).
-- [ ] 3.15 Recusa segunda abertura; recusa abertura se o digest do registro mudou
+- [x] 3.15 Recusa segunda abertura; recusa abertura se o digest do registro mudou
   depois do selo (novas tentativas invalidam o selo).
-- [ ] 3.16 Dados do teste final em arquivo/manifesto **separado**; o código de
+- [x] 3.16 Dados do teste final em arquivo/manifesto **separado**; o código de
   desenvolvimento não os lê.
-- [ ] 3.17 Teste estático (leitura do código-fonte por `ast`) que falha se módulo de
+- [x] 3.17 Teste estático (leitura do código-fonte por `ast`) que falha se módulo de
   desenvolvimento importar o caminho do teste final.
 
 ### 3.4 Dependências e integração
@@ -199,12 +199,12 @@ Campos (todos serializados em JSON canônico; Decimais como string):
 
 ### 3.5 Testes (`tests/test_e4_receipt.py`, `tests/test_e4_final_window.py`)
 
-- [ ] 3.20 Recibo válido verifica; alterar 1 byte em qualquer arquivo referenciado
+- [x] 3.20 Recibo válido verifica; alterar 1 byte em qualquer arquivo referenciado
   faz o verificador falhar.
-- [ ] 3.21 Abrir a janela duas vezes, sem selo, e depois de adicionar tentativa:
+- [x] 3.21 Abrir a janela duas vezes, sem selo, e depois de adicionar tentativa:
   todas recusadas.
-- [ ] 3.22 Adulterar um registro do log de acesso quebra a cadeia.
-- [ ] 3.23 Verificador roda com `python -I` em ambiente sem dependências de
+- [x] 3.22 Adulterar um registro do log de acesso quebra a cadeia.
+- [x] 3.23 Verificador roda com `python -I` em ambiente sem dependências de
   desenvolvimento (`make core-test`).
 
 **Critérios de aceite:** contraprovas 3.20–3.23 passam; verificação independente
