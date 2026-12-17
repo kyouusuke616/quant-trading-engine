@@ -1,13 +1,13 @@
 TABLES = {
     "snapshot": """
-CREATE TABLE snapshot (
+CREATE TABLE IF NOT EXISTS snapshot (
   content_hash   TEXT PRIMARY KEY,
   snapshot_id    TEXT NOT NULL,
   as_of          TEXT NOT NULL,
   calendar_id    TEXT NOT NULL
 ) STRICT""",
     "bar": """
-CREATE TABLE bar (
+CREATE TABLE IF NOT EXISTS bar (
   content_hash   TEXT NOT NULL REFERENCES snapshot(content_hash),
   instrument_id  TEXT NOT NULL,
   session        TEXT NOT NULL,
@@ -25,8 +25,100 @@ CREATE TABLE bar (
   ingested_at    TEXT NOT NULL,
   PRIMARY KEY (content_hash, instrument_id, session)
 ) STRICT""",
+    "open_quote": """
+CREATE TABLE IF NOT EXISTS open_quote (
+  content_hash   TEXT NOT NULL REFERENCES snapshot(content_hash),
+  instrument_id  TEXT NOT NULL,
+  session        TEXT NOT NULL,
+  open_price     TEXT NOT NULL,
+  currency       TEXT NOT NULL,
+  tradable       INTEGER NOT NULL CHECK (tradable IN (0, 1)),
+  source_id      TEXT NOT NULL,
+  source_version TEXT NOT NULL,
+  observed_at    TEXT NOT NULL,
+  available_at   TEXT NOT NULL,
+  ingested_at    TEXT NOT NULL,
+  PRIMARY KEY (content_hash, instrument_id, session)
+) STRICT""",
+    "corporate_action": """
+CREATE TABLE IF NOT EXISTS corporate_action (
+  content_hash   TEXT NOT NULL REFERENCES snapshot(content_hash),
+  action_id      TEXT NOT NULL,
+  instrument_id  TEXT NOT NULL,
+  kind           TEXT NOT NULL CHECK (kind IN ('split', 'dividend', 'delisting')),
+  announced_at   TEXT NOT NULL,
+  ex_session     TEXT NOT NULL,
+  ratio          TEXT,
+  cash_per_share TEXT,
+  pay_session    TEXT,
+  exit_cash_per_share TEXT,
+  source_id      TEXT NOT NULL,
+  source_version TEXT NOT NULL,
+  observed_at    TEXT NOT NULL,
+  available_at   TEXT NOT NULL,
+  ingested_at    TEXT NOT NULL,
+  PRIMARY KEY (content_hash, action_id)
+) STRICT""",
+    "membership": """
+CREATE TABLE IF NOT EXISTS membership (
+  content_hash   TEXT NOT NULL REFERENCES snapshot(content_hash),
+  instrument_id  TEXT NOT NULL,
+  valid_from     TEXT NOT NULL,
+  valid_to       TEXT,
+  status         TEXT NOT NULL CHECK (status IN ('listed', 'suspended', 'delisted')),
+  reason         TEXT NOT NULL,
+  source_id      TEXT NOT NULL,
+  source_version TEXT NOT NULL,
+  observed_at    TEXT NOT NULL,
+  available_at   TEXT NOT NULL,
+  ingested_at    TEXT NOT NULL,
+  PRIMARY KEY (content_hash, instrument_id, valid_from)
+) STRICT""",
+    "symbol_history": """
+CREATE TABLE IF NOT EXISTS symbol_history (
+  content_hash   TEXT NOT NULL REFERENCES snapshot(content_hash),
+  instrument_id  TEXT NOT NULL,
+  ticker         TEXT NOT NULL,
+  valid_from     TEXT NOT NULL,
+  valid_to       TEXT,
+  source_id      TEXT NOT NULL,
+  source_version TEXT NOT NULL,
+  observed_at    TEXT NOT NULL,
+  available_at   TEXT NOT NULL,
+  ingested_at    TEXT NOT NULL,
+  PRIMARY KEY (content_hash, instrument_id, valid_from)
+) STRICT""",
+    "decision_trace": """
+CREATE TABLE IF NOT EXISTS decision_trace (
+  run_id         TEXT NOT NULL REFERENCES run(run_id),
+  decision_at    TEXT NOT NULL,
+  instrument_id  TEXT NOT NULL,
+  feature_end_session TEXT,
+  input_max_available_at TEXT,
+  eligible       INTEGER NOT NULL CHECK (eligible IN (0, 1)),
+  reason         TEXT NOT NULL CHECK (reason IN (
+    'ok', 'insufficient_membership_history', 'missing_monthly_close', 'low_price',
+    'insufficient_liquidity', 'incomplete_corporate_action',
+    'missing_window_close', 'zero_variance')),
+  score          TEXT,
+  rank           INTEGER CHECK (rank IS NULL OR rank >= 1),
+  selected       INTEGER NOT NULL CHECK (selected IN (0, 1)),
+  portfolio_reason TEXT NOT NULL CHECK (portfolio_reason IN (
+    'targets_formed', 'fewer_than_five_eligible', 'no_eligible', 'cash_control')),
+  target_weight  TEXT,
+  outcome        TEXT NOT NULL CHECK (outcome IN (
+    'ORDER_CREATED', 'NOT_SELECTED', 'INELIGIBLE', 'PORTFOLIO_NOT_FORMED', 'ZERO_QUANTITY')),
+  order_id       TEXT,
+  input_keys     TEXT NOT NULL,
+  PRIMARY KEY (run_id, decision_at, instrument_id),
+  CHECK (selected = 0 OR (eligible = 1 AND rank IS NOT NULL)),
+  CHECK (eligible = 1 OR (score IS NULL AND rank IS NULL AND selected = 0 AND outcome = 'INELIGIBLE')),
+  CHECK (outcome <> 'INELIGIBLE' OR eligible = 0),
+  CHECK ((outcome = 'ORDER_CREATED') = (order_id IS NOT NULL)),
+  CHECK (outcome <> 'ORDER_CREATED' OR selected = 1)
+) STRICT""",
     "run": """
-CREATE TABLE run (
+CREATE TABLE IF NOT EXISTS run (
   run_id         TEXT PRIMARY KEY,
   content_hash   TEXT NOT NULL REFERENCES snapshot(content_hash),
   config_json    TEXT NOT NULL,
@@ -39,7 +131,7 @@ CREATE TABLE run (
   CHECK (seed IS NOT NULL OR seed_reason IS NOT NULL)
 ) STRICT""",
     "orders": """
-CREATE TABLE orders (
+CREATE TABLE IF NOT EXISTS orders (
   run_id         TEXT NOT NULL REFERENCES run(run_id),
   order_id       TEXT NOT NULL,
   instrument_id  TEXT NOT NULL,
@@ -49,7 +141,7 @@ CREATE TABLE orders (
   PRIMARY KEY (run_id, order_id)
 ) STRICT""",
     "order_attempt": """
-CREATE TABLE order_attempt (
+CREATE TABLE IF NOT EXISTS order_attempt (
   run_id         TEXT NOT NULL,
   order_id       TEXT NOT NULL,
   seq            INTEGER NOT NULL CHECK (seq >= 0),
@@ -64,7 +156,7 @@ CREATE TABLE order_attempt (
   CHECK (filled + remaining = quantity)
 ) STRICT""",
     "fill": """
-CREATE TABLE fill (
+CREATE TABLE IF NOT EXISTS fill (
   run_id         TEXT NOT NULL,
   order_id       TEXT NOT NULL,
   filled_at      TEXT NOT NULL,
@@ -76,7 +168,7 @@ CREATE TABLE fill (
   FOREIGN KEY (run_id, order_id) REFERENCES orders(run_id, order_id)
 ) STRICT""",
     "nav": """
-CREATE TABLE nav (
+CREATE TABLE IF NOT EXISTS nav (
   run_id         TEXT NOT NULL REFERENCES run(run_id),
   session        TEXT NOT NULL,
   cash           TEXT,
@@ -86,7 +178,7 @@ CREATE TABLE nav (
   CHECK ((status = 'OK' AND nav IS NOT NULL AND cash IS NOT NULL) OR (status = 'NAV_INCOMPLETO' AND nav IS NULL))
 ) STRICT""",
     "experiment_log": """
-CREATE TABLE experiment_log (
+CREATE TABLE IF NOT EXISTS experiment_log (
   entry_id       INTEGER PRIMARY KEY,
   run_id         TEXT REFERENCES run(run_id),
   kind           TEXT NOT NULL CHECK (kind IN ('HIPOTESE', 'TENTATIVA', 'SPLIT', 'BASELINE')),
@@ -101,7 +193,7 @@ def _append_only_triggers() -> list[str]:
     for table in TABLES:
         for action in ("UPDATE", "DELETE"):
             statements.append(
-                f"CREATE TRIGGER {table}_no_{action.lower()} BEFORE {action} ON {table} "
+                f"CREATE TRIGGER IF NOT EXISTS {table}_no_{action.lower()} BEFORE {action} ON {table} "
                 f"BEGIN SELECT RAISE(ABORT, 'append-only table: {table}'); END"
             )
     return statements
