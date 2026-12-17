@@ -12,7 +12,7 @@ Escopo: somente sintético; não estabelece nada sobre dados B3. Não altera ló
   instrumento). Seed `null`: enumeração determinística.
 - Relatório (`run_leakage_bench`) é byte-estável: `bench_schema_version`, hash do catálogo, hash do
   manifesto base, contagens por classe, `missed`, `false_positives`, `gaps`, `not_implemented`,
-  limite superior 95% da taxa de perda pela regra dos três quando há zero perdas.
+  `observed_miss_rate` descritivo. Não há limite estatístico: o catálogo é determinístico, não uma amostra aleatória, e a regra dos três não se aplica.
 
 ## Catálogo e resultado (fixture de quatro ciclos, 16 ordens, 16 fills)
 
@@ -48,3 +48,12 @@ devem ser diferenciadas quando houver mutação "estritamente anterior" independ
 3. Cobertura limitada à fixture sintética de quatro ciclos.
 
 Status do relatório: `GAPS` se houver lacuna; `PASS` só com 100% de detecção e 0 falsos positivos.
+
+## Validade dos mutantes (revisão de 16/12/2026)
+
+- M3/M5 alteram `snapshot.json`; a identidade do run (`snapshot_hash`, `run_id` e o `run_id` de cada
+  linha) é recomputada para que o replay aceite o snapshot e a detecção venha dos checks causais.
+- M3 usa `available_at` um segundo após a decisão (não uma data distante).
+- M6 usa peso errado **dentro** do teto (0,05 com teto 0,10), para exercitar a comparação com o portfólio.
+- N2 audita duas vezes o mesmo diretório com o auditor injetado, sem apagar o primeiro `audit.json`.
+- `target_weight` não finito (NaN/Infinity) devolve `INVALID` em vez de lançar exceção.

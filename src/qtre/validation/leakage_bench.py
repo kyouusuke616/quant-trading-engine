@@ -6,6 +6,7 @@ causal logic and not on a broken hash. Enumeration is exhaustive and
 deterministic (seed: null, no randomness).
 """
 
+from datetime import datetime, timedelta
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -13,6 +14,7 @@ from shutil import copytree
 from tempfile import TemporaryDirectory
 from typing import Callable
 
+from qtre.data.snapshot import parse_snapshot
 from qtre.reporting import _json
 from qtre.validation import audit_f1_run
 
@@ -48,6 +50,26 @@ def _rehash(root: Path) -> None:
     for name in envelope["files"]:
         envelope["files"][name] = sha256((root / name).read_bytes()).hexdigest()
     manifest.write_bytes(_json(envelope) + b"\n")
+
+
+def _reidentify(root: Path) -> None:
+    """Recompute snapshot hash, run_id and per-row run_id so replay accepts a mutated snapshot.
+
+    Without this the benchmark would be "detected" by a stale identity, not by the causal checks.
+    """
+    manifest = root / "manifest.json"
+    envelope = json.loads(manifest.read_text())
+    run = envelope["run"]
+    run["snapshot_hash"] = parse_snapshot(json.loads((root / "snapshot.json").read_text())).content_hash
+    identity = {k: v for k, v in run.items() if k != "run_id"}
+    run["run_id"] = sha256(json.dumps(identity, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    manifest.write_bytes(_json(envelope) + b"\n")
+    for name in envelope["files"]:
+        if name.endswith(".jsonl"):
+            rows = _read(root / name)
+            for row in rows:
+                row["run_id"] = run["run_id"]
+            _write(root / name, rows)
 
 
 def _clean(root: Path) -> None:
@@ -92,8 +114,11 @@ def _mutate(root: Path, mutation: str, index: int) -> None:
         raw = json.loads((root / "snapshot.json").read_text())
         for bar in _payload(raw)["bars"]:
             if f"bar:{bar['instrument_id']}:{bar['session']}" == key:
-                bar["available_at"] = "2099-01-01T00:00:00Z"
+                created = datetime.fromisoformat(order["created_at"].replace("Z", "+00:00"))
+                moved = (created + timedelta(seconds=1)).strftime("%Y-%m-%dT%H:%M:%SZ")
+                bar["available_at"] = bar["ingested_at"] = moved
         (root / "snapshot.json").write_bytes(_json(raw) + b"\n")
+        _reidentify(root)
     elif mutation == "M4":
         nav = _read(root / "nav.jsonl")
         incomplete = [r for r in nav if r["status"] == "NAV_INCOMPLETO"][index]
@@ -106,9 +131,11 @@ def _mutate(root: Path, mutation: str, index: int) -> None:
         ident = sorted({m["instrument_id"] for m in payload["memberships"]})[index]
         payload["memberships"] = [m for m in payload["memberships"] if m["instrument_id"] != ident]
         (root / "snapshot.json").write_bytes(_json(raw) + b"\n")
+        _reidentify(root)
     elif mutation == "M6":
         orders = _read(root / "orders.jsonl")
-        orders[index]["target_weight"] = "0.99"
+        # in range (<= cap 0.10) but wrong, so the portfolio comparison, not the cap, must catch it
+        orders[index]["target_weight"] = "0.05"
         _write(root / "orders.jsonl", orders)
     elif mutation == "N1":
         for name in ("orders.jsonl", "fills.jsonl"):
@@ -117,8 +144,7 @@ def _mutate(root: Path, mutation: str, index: int) -> None:
                 json.dumps(r, sort_keys=False, separators=(", ", ": ")).encode() + b"\n"
                 for r in (dict(reversed(list(row.items()))) for row in rows)))
     elif mutation == "N2":
-        audit_f1_run(root)
-        return
+        return  # the first audit is run by the caller with the injected auditor
     else:
         raise ValueError(mutation)
     _rehash(root)
@@ -145,7 +171,7 @@ def run_leakage_bench(base_directory: str | Path,
                 _clean(work)
                 _mutate(work, mutation, index)
                 if mutation == "N2":
-                    _clean(work)
+                    auditor(work)  # writes audit.json; the next call must reproduce it byte for byte
                 status = auditor(work)["status"]
             flagged = status == "INVALID"
             if flagged != (mutation not in NEUTRAL):
@@ -165,8 +191,9 @@ def run_leakage_bench(base_directory: str | Path,
         "base_manifest_sha256": sha256((base / "manifest.json").read_bytes()).hexdigest(),
         "classes": classes, "missed": missed_total, "false_positives": false_pos,
         "gaps": gaps, "not_implemented": ["M8", "M9"],
-        # rule of three: with zero misses in n trials the 95% upper bound is ~3/n
-        "miss_rate_upper_95": (3 / non_neutral) if missed_total == 0 and non_neutral else None,
+        # Descriptive only: a deterministic catalogue is not a random sample, so no
+        # statistical bound on the miss rate beyond this finite catalogue is claimed.
+        "observed_miss_rate": (missed_total / non_neutral) if non_neutral else None,
         "status": "PASS" if not gaps else "GAPS",
     }
     return report

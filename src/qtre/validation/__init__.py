@@ -40,7 +40,7 @@ def _check_target_weights(snapshot, run, orders, decisions) -> None:
     cap = Decimal(run["config"]["max_name_weight"])
     for order in orders:
         weight = Decimal(order["target_weight"])
-        if not Decimal(0) <= weight <= cap:
+        if not weight.is_finite() or not Decimal(0) <= weight <= cap:
             raise ValueError(f"order {order['order_id']}: target weight outside [0, cap]")
     if control == "equal_weight":
         return
@@ -111,7 +111,6 @@ def audit_f1_run(directory: str | Path) -> dict:
                     expected = weight if order["instrument_id"] in eligible else Decimal(0)
                     if Decimal(order["target_weight"]) != expected:
                         raise ValueError(f"order {order['order_id']}: equal weight target mismatch")
-        _check_target_weights(snapshot, envelope["run"], orders, decisions)
         by_order = {o["order_id"]: o for o in orders}
         for order in orders:
             label = f"order {order['order_id']}"
@@ -156,13 +155,14 @@ def audit_f1_run(directory: str | Path) -> dict:
             incomplete = mark["status"] == "NAV_INCOMPLETO"
             if incomplete != (mark["nav_brl"] is None and mark["positions_value_brl"] is None):
                 raise ValueError(f"NAV {mark['session']}: incomplete value policy violated")
+        _check_target_weights(snapshot, envelope["run"], orders, decisions)
         if rebuilt["run_id"] != run_id:
             raise ValueError("replay identity mismatch")
         report["status"] = "VALID"
         report["counts"] = {"orders": len(orders), "fills": len(fills), "nav": len(nav),
                             "incomplete_nav": sum(r["status"] == "NAV_INCOMPLETO" for r in nav),
                             "decisions": len(windows)}
-    except (ReplayError, ValueError, KeyError, TypeError, OSError) as exc:
+    except (ReplayError, ValueError, KeyError, TypeError, OSError, ArithmeticError) as exc:
         report["status"] = "INVALID"
         report.pop("counts", None)
         report["findings"].append(str(exc))

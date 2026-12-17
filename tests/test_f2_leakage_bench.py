@@ -57,6 +57,52 @@ class LeakageBenchTests(unittest.TestCase):
             self.assertEqual(report["status"], "INVALID")
             self.assertIn("target weight", report["findings"][0])
 
+    def _mutated_findings(self, mutation, index=0):
+        from shutil import copytree
+        from qtre.validation import leakage_bench as bench
+        with TemporaryDirectory() as tmp:
+            work = Path(tmp) / "run"
+            copytree(self.base, work)
+            (work / "audit.json").unlink(missing_ok=True)
+            bench._mutate(work, mutation, index)
+            return audit_f1_run(work)["findings"]
+
+    def test_mutants_reach_the_intended_checks(self):
+        # M3 needs a rehashed snapshot identity, else replay rejects the stale hash first.
+        self.assertIn("source available after use", self._mutated_findings("M3")[0])
+        self.assertIn("source available after use", self._mutated_findings("M1")[0])
+        self.assertNotIn("snapshot hash", self._mutated_findings("M5")[0])
+        # M6 is inside the 0.10 cap, so only the portfolio comparison can reject it.
+        self.assertIn("target weight mismatch", self._mutated_findings("M6")[0])
+
+    def test_non_finite_target_weight_is_invalid_not_an_exception(self):
+        from hashlib import sha256
+        with TemporaryDirectory() as tmp:
+            root = test_f2_audit.AuditTests().build_four_cycles(Path(tmp) / "run")
+            orders = [json.loads(x) for x in (root / "orders.jsonl").read_text().splitlines()]
+            orders[0]["target_weight"] = "NaN"
+            (root / "orders.jsonl").write_bytes(b"".join(_json(o) + b"\n" for o in orders))
+            manifest = json.loads((root / "manifest.json").read_text())
+            manifest["files"]["orders.jsonl"] = sha256((root / "orders.jsonl").read_bytes()).hexdigest()
+            (root / "manifest.json").write_bytes(_json(manifest) + b"\n")
+            report = audit_f1_run(root)
+            self.assertEqual(report["status"], "INVALID")
+
+    def test_second_audit_is_exercised_by_the_injected_auditor(self):
+        calls = []
+
+        def counting(directory):
+            calls.append(Path(directory))
+            return audit_f1_run(directory)
+
+        run_leakage_bench(self.base, auditor=counting)
+        # N2 audits the same directory twice with the injected auditor.
+        self.assertGreater(len(calls) - len(set(calls)), 0)
+
+    def test_no_statistical_bound_is_claimed(self):
+        self.assertNotIn("miss_rate_upper_95", self.report)
+        self.assertEqual(self.report["observed_miss_rate"], 0.0)
+
     def test_report_is_stable_in_bytes_and_catalog_is_complete(self):
         again = run_leakage_bench(self.base)
         self.assertEqual(_json(self.report), _json(again))
