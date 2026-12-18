@@ -90,6 +90,25 @@ class ReplayTests(unittest.TestCase):
         with self.assertRaisesRegex(StorageError, "incomplete NAV"):
             verify_run(self.db, self.run_id)
 
+    def test_pre_open_fill_time_is_detected(self) -> None:
+        self.tamper("UPDATE fill SET filled_at = substr(filled_at, 1, 11) || '00:00:00.000000Z' WHERE rowid = 1")
+        with self.assertRaisesRegex(StorageError, "no order-attempt transition at the fill time"):
+            verify_run(self.db, self.run_id)
+
+    def test_consistently_moved_pre_open_fill_is_detected(self) -> None:
+        early = "substr(filled_at, 1, 11) || '00:00:00.000000Z'"
+        row = self.db.connection.execute("SELECT order_id, filled_at FROM fill WHERE rowid = 1").fetchone()
+        self.tamper(f"UPDATE order_attempt SET at = substr(at, 1, 11) || '00:00:00.000000Z' "
+                    f"WHERE order_id = ? AND at = ?", row["order_id"], row["filled_at"])
+        self.db.connection.execute(f"UPDATE fill SET filled_at = {early} WHERE rowid = 1")
+        with self.assertRaisesRegex(StorageError, "precedes the observed open"):
+            verify_run(self.db, self.run_id)
+
+    def test_execution_input_published_after_the_fill_is_detected(self) -> None:
+        self.tamper("UPDATE open_quote SET available_at = '2099-01-01T00:00:00.000000Z' WHERE rowid = (SELECT MIN(rowid) FROM open_quote WHERE instrument_id = (SELECT instrument_id FROM fill_detail WHERE rowid = 1) AND session = (SELECT session FROM fill_detail WHERE rowid = 1))")
+        with self.assertRaisesRegex(StorageError, "not available at the fill time"):
+            verify_run(self.db, self.run_id)
+
     def test_selection_flip_is_detected(self) -> None:
         self.tamper("UPDATE decision_trace SET selected = 0, outcome = 'NOT_SELECTED', order_id = NULL, target_weight = NULL WHERE rowid = (SELECT MIN(rowid) FROM decision_trace WHERE selected = 1)")
         with self.assertRaisesRegex(StorageError, "selection differs"):

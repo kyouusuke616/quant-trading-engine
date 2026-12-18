@@ -102,7 +102,7 @@ def _check_fills(storage: Storage, run_id: str, content_hash: str, config: Mappi
         if not ok:
             problems.append(f"{r['fill_id']}: cost decomposition does not reconcile")
         quote = storage.connection.execute(
-            "SELECT open_price, tradable FROM open_quote WHERE content_hash = ? AND instrument_id = ? AND session = ?",
+            "SELECT open_price, tradable, observed_at, available_at FROM open_quote WHERE content_hash = ? AND instrument_id = ? AND session = ?",
             (content_hash, r["instrument_id"], r["session"])).fetchone()
         if quote is None or not quote["tradable"] or Decimal(quote["open_price"]) != Decimal(r["reference_price"]):
             problems.append(f"{r['fill_id']}: reference price is not the stored tradable open")
@@ -110,11 +110,32 @@ def _check_fills(storage: Storage, run_id: str, content_hash: str, config: Mappi
         expected = _quote(Decimal(quote["open_price"]), r["quantity"], r["side"], config)
         stored = {k: Decimal(r[k]) for k in expected if k != "price"}
         fill = storage.connection.execute(
-            "SELECT price FROM fill WHERE run_id = ? AND order_id = ? AND substr(filled_at, 1, 10) = ?",
+            "SELECT price, filled_at FROM fill WHERE run_id = ? AND order_id = ? AND substr(filled_at, 1, 10) = ?",
             (run_id, r["order_id"], r["session"])).fetchone()
+        if fill is not None:
+            _check_execution_time(storage, run_id, r, quote, fill["filled_at"], problems)
         stored["price"] = Decimal(fill["price"]) if fill else Decimal(-1)
         if stored != expected:
             problems.append(f"{r['fill_id']}: price or costs differ from an independent recomputation")
+
+
+def _check_execution_time(storage: Storage, run_id: str, detail: Any, quote: Any, filled_at: str,
+                          problems: list[str]) -> None:
+    name = detail["fill_id"]
+    decision = storage.connection.execute(
+        "SELECT decision_at FROM orders WHERE run_id = ? AND order_id = ?",
+        (run_id, detail["order_id"])).fetchone()["decision_at"]
+    event = storage.connection.execute(
+        "SELECT 1 FROM order_attempt WHERE run_id = ? AND order_id = ? AND seq > 0 AND at = ? "
+        "AND status IN ('FILLED', 'PENDING')", (run_id, detail["order_id"], filled_at)).fetchone()
+    if event is None:
+        problems.append(f"{name}: no order-attempt transition at the fill time")
+    if filled_at <= decision:
+        problems.append(f"{name}: fill is not after the decision")
+    if quote["available_at"] > filled_at or detail["input_available_at"] != quote["available_at"]:
+        problems.append(f"{name}: execution input was not available at the fill time")
+    if filled_at < quote["observed_at"]:
+        problems.append(f"{name}: fill precedes the observed open")
 
 
 def _check_ledger(storage: Storage, run_id: str, initial_cash: Decimal, problems: list[str]) -> None:
