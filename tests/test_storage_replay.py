@@ -69,7 +69,7 @@ class ReplayTests(unittest.TestCase):
 
     def test_rank_tampering_is_detected(self) -> None:
         self.tamper("UPDATE decision_trace SET rank = 99 WHERE rank = 1 AND rowid = (SELECT MIN(rowid) FROM decision_trace WHERE rank = 1)")
-        with self.assertRaisesRegex(StorageError, "ranks"):
+        with self.assertRaisesRegex(StorageError, "ranking"):
             verify_run(self.db, self.run_id)
 
     def test_trace_tampering_is_caught_by_the_result_comparison(self) -> None:
@@ -90,6 +90,53 @@ class ReplayTests(unittest.TestCase):
         with self.assertRaisesRegex(StorageError, "incomplete NAV"):
             verify_run(self.db, self.run_id)
 
+    def test_selection_flip_is_detected(self) -> None:
+        self.tamper("UPDATE decision_trace SET selected = 0, outcome = 'NOT_SELECTED', order_id = NULL, target_weight = NULL WHERE rowid = (SELECT MIN(rowid) FROM decision_trace WHERE selected = 1)")
+        with self.assertRaisesRegex(StorageError, "selection differs"):
+            verify_run(self.db, self.run_id)
+
+    def test_portfolio_reason_tampering_is_detected(self) -> None:
+        self.tamper("UPDATE decision_trace SET portfolio_reason = 'fewer_than_five_eligible' WHERE rowid = (SELECT MIN(rowid) FROM decision_trace)")
+        with self.assertRaisesRegex(StorageError, "portfolio_reason"):
+            verify_run(self.db, self.run_id)
+
+    def test_dropping_the_order_link_is_detected(self) -> None:
+        self.tamper("UPDATE decision_trace SET outcome = 'ZERO_QUANTITY', order_id = NULL, target_weight = NULL WHERE rowid = (SELECT MIN(rowid) FROM decision_trace WHERE order_id IS NOT NULL)")
+        with self.assertRaisesRegex(StorageError, "disagree on order ids"):
+            verify_run(self.db, self.run_id)
+
+    def test_target_weight_tampering_is_detected(self) -> None:
+        self.tamper("UPDATE decision_trace SET target_weight = NULL WHERE order_id IS NOT NULL AND rowid = (SELECT MIN(rowid) FROM decision_trace WHERE order_id IS NOT NULL)")
+        with self.assertRaisesRegex(StorageError, "target_weight"):
+            verify_run(self.db, self.run_id)
+
+    def test_fill_price_differs_from_independent_recomputation(self) -> None:
+        self.tamper("UPDATE fill SET price = '1.0000' WHERE rowid = 1")
+        with self.assertRaisesRegex(StorageError, "independent recomputation"):
+            verify_run(self.db, self.run_id)
+
+    def test_reference_price_must_be_the_stored_open(self) -> None:
+        self.tamper("UPDATE fill_detail SET reference_price = '1' WHERE rowid = 1")
+        with self.assertRaisesRegex(StorageError, "stored tradable open"):
+            verify_run(self.db, self.run_id)
+
+    def test_mark_must_match_the_stored_bar_close(self) -> None:
+        self.tamper("UPDATE nav_mark SET price = '1' WHERE rowid = 1")
+        with self.assertRaisesRegex(StorageError, "differs from ledger or bar"):
+            verify_run(self.db, self.run_id)
+
+    def test_missing_mark_for_a_held_position_is_detected(self) -> None:
+        self.tamper("DELETE FROM nav_mark WHERE rowid = (SELECT MIN(rowid) FROM nav_mark)")
+        with self.assertRaisesRegex(StorageError, "do not cover the ledger positions"):
+            verify_run(self.db, self.run_id)
+
+    def test_order_input_keys_are_stored_and_compared(self) -> None:
+        count = self.db.connection.execute("SELECT COUNT(*) FROM order_input").fetchone()[0]
+        self.assertEqual(count, len(self.result["orders"]))
+        self.tamper("UPDATE order_input SET input_keys = '[]' WHERE rowid = 1")
+        with self.assertRaisesRegex(StorageError, "order_attempts differ"):
+            compare_with_result(self.db, self.result)
+
     def test_single_formation_and_cash_control_verify(self) -> None:
         snapshot = parse_snapshot(json.loads((EXAMPLES / "synthetic_f1_v1.json").read_text()))
         for control in (None, "cash", "equal_weight"):
@@ -99,6 +146,58 @@ class ReplayTests(unittest.TestCase):
             run_id = persist_f1_result(db, snapshot, result, started_at=STARTED)
             verify_run(db, run_id)
             compare_with_result(db, result)
+
+
+class TraceRuleTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.snapshot = parse_snapshot(json.loads((EXAMPLES / "synthetic_f1_v1.json").read_text()))
+        self.db = Storage()
+        self.addCleanup(self.db.close)
+        self.db.insert_snapshot(self.snapshot)
+        self.db.insert_run(run_id="M", content_hash=self.snapshot.content_hash,
+                           config={"config": {"initial_cash": "100000"}}, code_commit="c",
+                           environment="e", started_at=STARTED, seed_reason="deterministic")
+
+    def add(self, decision: datetime, count: int, *, portfolio_reason: str, selected: set[int],
+            ineligible: int = 0) -> None:
+        for i in range(1, count + 1):
+            chosen = i in selected
+            self.db.insert_decision_trace(
+                run_id="M", decision_at=decision, instrument_id=f"E{i:02d}", eligible=True, reason="ok",
+                selected=chosen, portfolio_reason=portfolio_reason,
+                outcome=("ZERO_QUANTITY" if chosen else
+                         "NOT_SELECTED" if portfolio_reason == "targets_formed" else "PORTFOLIO_NOT_FORMED"),
+                input_keys=[], score=str(100 - i), rank=i)
+        for j in range(ineligible):
+            self.db.insert_decision_trace(
+                run_id="M", decision_at=decision, instrument_id=f"X{j:02d}", eligible=False,
+                reason="low_price", selected=False, portfolio_reason=portfolio_reason,
+                outcome="INELIGIBLE", input_keys=[])
+
+    def test_top_ten_cut_and_ineligible_rows_verify(self) -> None:
+        self.add(DECISIONS[0], 12, portfolio_reason="targets_formed", selected=set(range(1, 11)), ineligible=2)
+        verify_run(self.db, "M")
+
+    def test_fewer_than_five_eligible_selects_nobody(self) -> None:
+        self.add(DECISIONS[0], 4, portfolio_reason="fewer_than_five_eligible", selected=set(), ineligible=1)
+        verify_run(self.db, "M")
+
+    def test_eleventh_name_selected_is_rejected(self) -> None:
+        self.add(DECISIONS[0], 12, portfolio_reason="targets_formed", selected=set(range(1, 12)))
+        with self.assertRaisesRegex(StorageError, "top-10"):
+            verify_run(self.db, "M")
+
+    def test_formed_portfolio_with_four_eligible_is_rejected(self) -> None:
+        self.add(DECISIONS[0], 4, portfolio_reason="targets_formed", selected={1, 2, 3, 4})
+        with self.assertRaisesRegex(StorageError, "portfolio_reason"):
+            verify_run(self.db, "M")
+
+    def test_ranking_must_follow_the_score(self) -> None:
+        self.add(DECISIONS[0], 6, portfolio_reason="targets_formed", selected=set(range(1, 7)))
+        self.db.connection.execute("DROP TRIGGER decision_trace_no_update")
+        self.db.connection.execute("UPDATE decision_trace SET score = '1' WHERE instrument_id = 'E01'")
+        with self.assertRaisesRegex(StorageError, "ranking"):
+            verify_run(self.db, "M")
 
 
 class CliTests(unittest.TestCase):

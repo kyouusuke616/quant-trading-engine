@@ -185,6 +185,14 @@ CREATE TABLE IF NOT EXISTS nav_mark (
   PRIMARY KEY (run_id, session, instrument_id),
   FOREIGN KEY (run_id, session) REFERENCES nav(run_id, session)
 ) STRICT""",
+    "order_input": """
+CREATE TABLE IF NOT EXISTS order_input (
+  run_id         TEXT NOT NULL,
+  order_id       TEXT NOT NULL,
+  input_keys     TEXT NOT NULL,
+  PRIMARY KEY (run_id, order_id),
+  FOREIGN KEY (run_id, order_id) REFERENCES orders(run_id, order_id)
+) STRICT""",
     "run": """
 CREATE TABLE IF NOT EXISTS run (
   run_id         TEXT PRIMARY KEY,

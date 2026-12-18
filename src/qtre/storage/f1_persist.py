@@ -53,6 +53,10 @@ def persist_f1_result(storage: Storage, snapshot: Snapshot, result: Mapping[str,
                 at=datetime.fromisoformat(row["at"]), status=row["status"], reason=row["reason"],
                 quantity=row["quantity"], filled=row["filled"], remaining=row["remaining"],
             )
+        for row in attempts:
+            if row["seq"] == 0:
+                storage.insert_order_input(run_id=run_id, order_id=row["order_id"],
+                                           input_keys=row["input_keys"])
         for fill in result["fills"]:
             order = orders[fill["order_id"]]
             storage.insert_fill(

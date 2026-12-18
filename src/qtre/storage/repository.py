@@ -247,6 +247,12 @@ class Storage:
              outcome, order_id, json.dumps(sorted(input_keys), separators=(",", ":"))),
         )
 
+    def insert_order_input(self, *, run_id: str, order_id: str, input_keys: list[str]) -> None:
+        self._insert(
+            "INSERT INTO order_input VALUES (?, ?, ?)",
+            (run_id, order_id, json.dumps(sorted(input_keys), separators=(",", ":"))),
+        )
+
     def insert_fill_detail(self, *, run_id: str, fill: Mapping[str, Any], side: str) -> None:
         def money(key: str) -> str | None:
             return None if fill.get(key) is None else format_decimal(fill[key], allow_negative=True)
